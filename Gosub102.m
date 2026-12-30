@@ -5,6 +5,8 @@ global CSd J2a Wp
 % 100 REM ----- S(M) GOES IN (X1,Y1,Z1) FOR VECTOR POTENTIAL
 % 101 REM ----- MOD FOR SMALL RADIUS TO WAVE LENGTH RATIO
 % From 252, 259 in Impedance Matrix Calcualtion
+
+
 FVS = 0;                    % 102 FVS=0
 if K >= 1                   % 103 IF K<1 THEN 109
     if Ap4 < SRM          % 104 IF A(P4)>=SRM THEN 109

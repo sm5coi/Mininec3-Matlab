@@ -18,6 +18,7 @@ b = complex(CR,CI);
 
 FLG = 2;
 
+Zinv = inv(Z);
 CurrX = Z\b;
 
 save Slv

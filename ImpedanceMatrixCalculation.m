@@ -26,7 +26,7 @@ for I =1:N  % 211 FOR I=1 TO N  (to 336)
     % Sa = segment length
     F4 = sign(Cp(I,1))*Sa(I1);          % 214 F4=SGN(C%(I,1))*S(I1)
     F5 = sign(Cp(I,2))*Sa(I2);          % 215 F5=SGN(C%(I,2))*S(I2)
-    
+
     % 216 REM ----- R(M + 1/2) - R(M - 1/2) HAS COMPONENTS (T5,T6,T7)
     % CABG = Direction Cosines
     T5 = F4*CABG(I1,1) + F5*CABG(I2,1); % 217 T5=F4*CA(I1)+F5*CA(I2)
@@ -35,16 +35,21 @@ for I =1:N  % 211 FOR I=1 TO N  (to 336)
     if Cp(I,1) == -Cp(I,2)              % 220
         T7 = Sa(I1)*(CABG(I1,3) + CABG(I2,3));
     end
-    
+
     % 221 REM ----- COMPUTE COLUMN J OF ROW I (SOURCE LOOP)
     for J = 1:N  % 222 FOR J=1 TO N (to 333)
+
+        if ((I == 5) && (J == 5))
+            q0 = 1;
+        end
+
         J1 = abs(Cp(J,1));              % 223 J1=ABS(C%(J,1))
         J2 = abs(Cp(J,2));              % 224 J2=ABS(C%(J,2))
         F4 = sign(Cp(J,1));             % 225 F4=SGN(C%(J,1))
         F5 = sign(Cp(J,2));             % 226 F5=SGN(C%(J,2))
         F6 = 1;                         % 227 F6=1
         F7 = 1;                         % 228 F7=1
-        
+
         % 229 REM ----- IMAGE LOOP
         for K = 1:-2:G                  % 230
             if ~(Cp(J,1) ~= -Cp(J,2))   % 231
@@ -66,14 +71,14 @@ for I =1:N  % 211 FOR I=1 TO N  (to 336)
                 % Tested with http://electronics-course.com/boolean-algebra
                 if ((L239 || ~L240) && (L242 || ~L243) && ~L238 && ~L241 )
                     if I1 == J1, F8 = 1; end  %244 IF I1=J1 THEN F8=1
-                    if I == J, F8 = 2; end %245 IF I=J THEN F8=2 
+                    if I == J, F8 = 2; end %245 IF I=J THEN F8=2
                 end
-                
+
                 if ZR(I,J) == 0         % 246 IF ZR(I,J)<>0 THEN 317
                     Beta_247_315(I,J,K,J1,J2,T5,T6,T7,A,Sa)  % *******************
                 end
             end
-            
+
             % 316 REM ----- AVOID REDUNANT CALCULATIONS
             if J < I, continue, end     % 317 IF J<I THEN 332
             if F8 == 0, continue, end   % 318 IF F8=0 THEN 332
@@ -81,7 +86,7 @@ for I =1:N  % 211 FOR I=1 TO N  (to 336)
             ZI(J,I) = ZI(I,J);          % 320 ZI(J,I)=ZI(I,J)
 
             % 321 REM ----- SEGMENTS ON SAME WIRE SAME DISTANCE APART HAVE SAME Z
-            P1 = J + 1;                 % 322 P1=J+1 
+            P1 = J + 1;                 % 322 P1=J+1
             if P1 > N, continue, end    % 323 IF P1>N THEN 332
             if Cp(P1,1) ~= Cp(P1,2), continue, end % 324
             if ~(Cp(P1,2) == Cp(J,2))  % 325 IF C%(P1,2)=C%(J,2) THEN 328

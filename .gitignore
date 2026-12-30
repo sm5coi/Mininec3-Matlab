@@ -1,0 +1,11 @@
+.MATLABDriveTag
+*.asv
+*.zip
+Mininec3-Matlab 2022-0609/
+PSI_DATA.dat
+GAUSS_DATA.dat
+Impedans.dat
+*.mat
+
+LiveEditor/
+LiveEditor/

@@ -12,7 +12,7 @@ end
 %
 for I = 1:NS
     while 1
-        res = [1,1,0] % PULSE NO., VOLTAGE MAGNITUDE, PHASE (DEGREES) [E V P]
+        res = [5,1,0] % PULSE NO., VOLTAGE MAGNITUDE, PHASE (DEGREES) [E V P]
         EM = res(1);
         VM = res(2);
         VP = res(3);

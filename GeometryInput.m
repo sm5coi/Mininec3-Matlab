@@ -9,13 +9,13 @@ ELM = zeros(4,3);
 INFILE = 1;
 
 if INFILE
-    fid = fopen('MININEC.INP','r');
+    fid = fopen('MININEC_THIN.INP','r');
 end
 
 % 1150 REM ********** GEOMETRY INPUT **********
 % 1151 REM ----- WHEN GEOMETRY IS CHANGED, ENVIRONMENT MUST BE CHECKED
 % 1155 INPUT "NO. OF WIRES";NW
-NW = 2;
+NW = 1;
 g_.NW = NW;
 % 1161 REM ----- INITIALIZE NUMBER OF PULSES TO ZERO
 N = 0;
@@ -112,10 +112,14 @@ end
 g_.N = N;
 g_.CABG = CABG;
 % 1256 1291 ********** GEOMETRY OUTPUT **********
+fprintf('Before GeometryOutput.\n');
 Wp
-Cp = GeometryOutput(N,Wp,NW,Na,Xa,Ya,Za,A,Cp)
+Cp = GeometryOutput(N,Wp,NW,Na,Xa,Ya,Za,A,Cp);
+fprintf('After GeometryOutput.\n');
+Cp
 % % 1292 REM ----- EXCITATION INPUT
-ExcitationInput(N);
+%ExcitationInput(N);
+ExcitationInput(10);
 % % 1294 REM ----- LOADS/NETWORKS INPUT
 LoadsInput;
 FLG = 0;
