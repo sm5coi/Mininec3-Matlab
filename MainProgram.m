@@ -32,7 +32,7 @@ LoadsInput(N,inp.loads);
 % 1296
 FLG = 0;
 % Menyn (1528-1546) är borttagen. Strömmarna räknas ut direkt.
-CSd = 'C';      % Gosub135 läser CSd: 'N' betyder närfält
+CSd = 'C';      % IntegratePsi läser CSd: 'N' betyder närfält
 PrintCurrents;
 
 return

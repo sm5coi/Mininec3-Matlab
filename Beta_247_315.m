@@ -8,7 +8,7 @@ P1 = 2*Wp(I) + I - 1;               % 248 P1=2*W%(I)+I-1
 P2 = 2*Wp(J) + J - 1;               % 249 P2=2*W%(J)+J-1
 P3 = P2 + 0.5;                      % 250 P3=P2+.5
 P4 = J2;                            % 251 P4=J2
-[T1, T2] = Gosub102(I,J,K,SRM,P1,P2,P3,Xa,Ya,Za,W,A(P4),Sa(P4)); % 252 GOSUB 102
+[T1, T2] = VectorPotentialPsi(I,J,K,SRM,P1,P2,P3,Xa,Ya,Za,W,A(P4),Sa(P4)); % 252 GOSUB 102
 U1 = F5*T1;                         % 253 U1=F5*T1
 U2 = F5*T2;                         % 254 U2=F5*T2
 
@@ -17,7 +17,7 @@ P3 = P2;                            % 256 P3=P2
 P2 = P2 - 0.5;                      % 257 P2=P2-.5
 P4 = J1;                            % 258 P4=J1
 % 259 IF F8<2 THEN GOSUB 102
-if F8 < 2, [T1, T2] = Gosub102(I,J,K,SRM,P1,P2,P3,Xa,Ya,Za,W,A(P4),Sa(P4)); end 
+if F8 < 2, [T1, T2] = VectorPotentialPsi(I,J,K,SRM,P1,P2,P3,Xa,Ya,Za,W,A(P4),Sa(P4)); end
 V1 = F4*T1;                         % 260 V1=F4*T1
 V2 = F4*T2;                         % 261 V2=F4*T2
 

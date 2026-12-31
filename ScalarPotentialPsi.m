@@ -1,4 +1,4 @@
-function [T1,T2] = Gosub87(I,J,K,SRM,P1,P2,P3,Xa,Ya,Za,W,Ap4,Sa4)
+function [T1,T2] = ScalarPotentialPsi(I,J,K,SRM,P1,P2,P3,Xa,Ya,Za,W,Ap4,Sa4)
 
 global CSd J2a Wp 
 
@@ -23,8 +23,8 @@ X1 = (Xa(I4) + Xa(I5))/2;   % 96 X1=(X(I4)+X(I5))/2
 Y1 = (Ya(I4) + Ya(I5))/2;   % 97 Y1=(Y(I4)+Y(I5))/2
 Z1 = (Za(I4) + Za(I5))/2;   % 98 Z1=(Z(I4)+Z(I5))/2
 % 99 GOTO 113
-[X2,Y2,Z2,V1,V2,V3] = Gosub113(K,P2,P3,Xa,Ya,Za, X1,Y1,Z1);
+[X2,Y2,Z2,V1,V2,V3] = RelativeVectors(K,P2,P3,Xa,Ya,Za, X1,Y1,Z1);
 
-[T1,T2] = Gosub135(I,J,K,X2,Y2,Z2,V1,V2,V3,P2,P3,CSd,J2a, Wp,SRM,FVS,W, Ap4, Sa4);
+[T1,T2] = IntegratePsi(I,J,K,X2,Y2,Z2,V1,V2,V3,P2,P3,CSd,J2a, Wp,SRM,FVS,W, Ap4, Sa4);
 
 return

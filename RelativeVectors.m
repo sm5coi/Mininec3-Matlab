@@ -1,4 +1,4 @@
-function [X2,Y2,Z2,V1,V2,V3] = Gosub113(K,P2,P3,Xa,Ya,Za, X1,Y1,Z1)
+function [X2,Y2,Z2,V1,V2,V3] = RelativeVectors(K,P2,P3,Xa,Ya,Za, X1,Y1,Z1)
 
 % 112 REM ----- S(U)-S(M) GOES IN (X2,Y2,Z2)
 I4 = fix(P2);                           % 113 I4=INT(P2)

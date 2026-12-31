@@ -1,4 +1,4 @@
-function [T1, T2] = Gosub102(I,J,K,SRM,P1,P2,P3,Xa,Ya,Za,W,Ap4,Sa4)
+function [T1, T2] = VectorPotentialPsi(I,J,K,SRM,P1,P2,P3,Xa,Ya,Za,W,Ap4,Sa4)
 
 global CSd J2a Wp 
 
@@ -22,8 +22,8 @@ X1 = Xa(P1);                % 109 X1=X(P1)
 Y1 = Ya(P1);                % 110 Y1=Y(P1)
 Z1 = Za(P1);                % 111 Z1=Z(P1)
 
-[X2,Y2,Z2,V1,V2,V3] = Gosub113(K,P2,P3,Xa,Ya,Za, X1,Y1,Z1);
+[X2,Y2,Z2,V1,V2,V3] = RelativeVectors(K,P2,P3,Xa,Ya,Za, X1,Y1,Z1);
 
-[T1,T2] = Gosub135(I,J,K,X2,Y2,Z2,V1,V2,V3,P2,P3,CSd,J2a, Wp,SRM,FVS,W, Ap4, Sa4);
+[T1,T2] = IntegratePsi(I,J,K,X2,Y2,Z2,V1,V2,V3,P2,P3,CSd,J2a, Wp,SRM,FVS,W, Ap4, Sa4);
 
 return
