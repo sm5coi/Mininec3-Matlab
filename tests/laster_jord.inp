@@ -1,0 +1,8 @@
+environment -1
+frequency 299.8
+5 0 0 0  0 0 0.24  0.001
+6 0.2 0.1 0  0.2 0.1 0.26  0.002
+source 1 1 0
+load 1 25 40
+load 6 75 -30
+load 9 5 200

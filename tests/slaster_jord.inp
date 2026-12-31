@@ -1,0 +1,8 @@
+environment -1
+frequency 250
+5 0 0 0  0 0 0.24  0.001
+6 0.2 0.1 0  0.2 0.1 0.26  0.002
+source 1 1 0
+sload 1 1  5 1  0.03 0
+sload 6 3  50 1  0.02 1e-4  1e-5 1e-7  1e-9 1e-11
+sload 9 0  75 2
