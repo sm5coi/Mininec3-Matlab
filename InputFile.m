@@ -6,18 +6,23 @@ function inp = InputFile(fileName)
 %   4 0 0 0  0 0 0.191  0.004   segment, ände 1, ände 2, radie (meter)
 %   source 1 1 0                puls, volt, grader
 %   load 3 50 -20               puls, R, X (ohm), valfri
+%   sload 8 2  2 1  0.02 1e-5  0 1e-7
+%                               puls, grad, täljare och nämnare för S^0, S^1, ...
+%                               S = jw, L i mikrohenry, C i mikrofarad, valfri
 %
 % inp.frequency    frekvens i MHz
 % inp.environment  1 eller -1
 % inp.wires        en rad per tråd:  [S1 X1 Y1 Z1 X2 Y2 Z2 A]
 % inp.sources      en rad per källa: [puls volt grader]
-% inp.loads        en struct per last: pulse, resistance, reactance
+% inp.loads        en struct per last: pulse, resistance, reactance,
+%                  numerator, denominator (tomma om lasten är R + jX)
 
 inp.frequency = 0;
 inp.environment = 0;
 inp.wires = zeros(0,8);
 inp.sources = zeros(0,3);
-inp.loads = struct('pulse',{},'resistance',{},'reactance',{});
+inp.loads = struct('pulse',{},'resistance',{},'reactance',{}, ...
+    'numerator',{},'denominator',{});
 
 fid = fopen(fileName,'r');
 if fid < 0, Fail(['Cannot open ' fileName]); end
@@ -50,9 +55,23 @@ for n = 1:numel(lines)
             newLoad.pulse = v(1);
             newLoad.resistance = v(2);
             newLoad.reactance = v(3);
+            newLoad.numerator = [];
+            newLoad.denominator = [];
             inp.loads(end+1) = CheckLoad(newLoad,inp.loads);
         case 'sload'
-            Fail(['S-parameter loads are not implemented yet: ' line]);
+            if numel(words) < 3, Fail(['Bad line: ' line]); end
+            v = ReadNumbers(words(2:end),numel(words)-1,line);
+            order = v(2);
+            if v(1) ~= fix(v(1)) || order < 0 || order ~= fix(order) || ...
+                    numel(v) ~= 2 + 2*(order+1)
+                Fail(['Bad line: ' line]);
+            end
+            newLoad.pulse = v(1);
+            newLoad.resistance = 0;
+            newLoad.reactance = 0;
+            newLoad.numerator = v(3:2:end);         % S^0, S^1, ...
+            newLoad.denominator = v(4:2:end);
+            inp.loads(end+1) = CheckLoad(newLoad,inp.loads);
         otherwise                           % trådrad
             v = ReadNumbers(words,8,line);
             if v(1) < 1 || v(1) ~= fix(v(1))        % 1168, här även negativa tal och decimaltal

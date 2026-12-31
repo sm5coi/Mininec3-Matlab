@@ -4,7 +4,7 @@ function MainProgram(fileName)
 
 global MS ML MA MM MP P P0 CSd BSd Os G0 G
 global fidPsi fidGau fidZRZI
-global N NW CABG Sa Na Cp Wp Xa Ya Za A ELM FLG
+global N NW CABG Sa Na Cp Wp Xa Ya Za A ELM FLG F
 
 if nargin < 1, fileName = 'MININEC_DIPOLE.INP'; end
 
@@ -32,7 +32,8 @@ Os = 'D';
 fprintf('%s%s\n', BSd, BSd)
 inp = InputFile(fileName);
 fprintf('INPUT FILE: %s\n', fileName)
-FrequencyInput(inp.frequency);
+F = inp.frequency;
+FrequencyInput(F);
 G = EnvironmentInput(inp.environment);
 % 1526 REM ----- GEOMETRY INPUT
 [N,NW,CABG,Sa,Na,Cp,Wp,Xa,Ya,Za,A,ELM,g_] = GeometryInput(G,inp.wires);

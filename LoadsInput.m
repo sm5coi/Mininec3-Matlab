@@ -22,6 +22,20 @@ end
 fprintf('\nNUMBER OF LOADS %d\n', NL)
 % 1466 FOR I=1 TO NL
 for I = 1:NL
+    LS = numel(Loads(I).numerator) - 1;     % polynomens grad, -1 om lasten är R + jX
+    if LS >= 0
+        % 1475 REM ----- S-PARAMETER LOADS
+        % 1480 PRINT #3,A$;": ";LP(I);",";LS(I)
+        fprintf('PULSE NO., ORDER OF S-PARAMETER FUNCTION: %d , %d\n', ...
+            Loads(I).pulse, LS)
+        % 1481 FOR J=0 TO LS(I)
+        for J = 0:LS
+            % 1485 PRINT #3,A$;J;":";LA(1,I,J);",";LA(2,I,J)
+            fprintf('NUMERATOR, DENOMINATOR COEFFICIENTS OF S^ %d : %g , %g\n', ...
+                J, Loads(I).numerator(J+1), Loads(I).denominator(J+1))
+        end
+        continue
+    end
     % 1473 PRINT #3,A$;": ";LP(I);",";LA(1,I,1);",";LA(2,I,1)
     fprintf('PULSE NO.,RESISTANCE,REACTANCE: %d , %g , %g\n', ...
         Loads(I).pulse, Loads(I).resistance, Loads(I).reactance)

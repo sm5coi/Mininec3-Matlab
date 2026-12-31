@@ -34,8 +34,8 @@ cases = {
     'tests/enseg_jord.inp'           0
     'tests/laster_dipol.inp'         0
     'tests/laster_jord.inp'          0
-    'tests/slaster_dipol.inp'        5
-    'tests/slaster_jord.inp'         5
+    'tests/slaster_dipol.inp'        0
+    'tests/slaster_jord.inp'         0
     };
 
 % ----- Felaktiga indata ska stoppas med rätt meddelande -----
@@ -55,8 +55,8 @@ errors = {
     'tests/err_no_pulses.inp'          'Source pulse must be 1-0'                       0
     'tests/err_load_pulse.inp'         'Load pulse must be 1-9'                         0
     'tests/err_load_twice.inp'         'Pulse 3 has more than one load'                 0
-    'tests/err_sload_short.inp'        'Bad line: sload 3 2'                            5
-    'tests/err_sload_infinite.inp'     'Load on pulse 3 has infinite impedance'         5
+    'tests/err_sload_short.inp'        'Bad line: sload 3 2'                            0
+    'tests/err_sload_infinite.inp'     'Load on pulse 3 has infinite impedance'         0
     };
 
 count = [0 0 0];        % ok, fel, väntar
