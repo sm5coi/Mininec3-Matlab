@@ -1,0 +1,126 @@
+# Mininec3-Matlab
+
+MININEC3 (J.C. Logan och J.W. Rockway, 1986) omskrivet från BASIC till Matlab.
+Programmet beräknar strömmar och matningsimpedans för trådantenner, i fri rymd
+eller över perfekt ledande jord. Det fungerar i Matlab och GNU Octave.
+
+Matlab-versionen har samma funktioner och samma indatafiler som C++-versionen,
+[Mininec-Claude](https://github.com/sm5coi/Mininec-Claude) tagg v0.1. Den är
+facit, tillsammans med `mininec4/MININEC4.BAS` i samma repo.
+
+Siffrorna i kodens kommentarer är MININEC3:s radnummer. BASIC-listningen finns
+i `MININEC3.doc`. Samma rad i `MININEC4.BAS` har tio gånger så högt nummer,
+till exempel 497 och 4970.
+
+## Köra
+
+Starta i programmets mapp:
+
+    MainProgram('MININEC_L.INP')
+
+Utan filnamn läses `MININEC_DIPOLE.INP`. Allt skrivs på skärmen.
+
+Resultatet kan sparas i en struct för egna beräkningar:
+
+    S = MainProgram('MININEC_L.INP');
+    abs(S.CurrX)                % strömmen i varje puls (ampere)
+
+## Testa
+
+    RunTests
+
+Alla testfall ska vara `ok`. Impedans och strömmar jämförs med C++-versionen
+(`tests/facit`). Största tillåtna avvikelse är 1e-4. I Octave från terminalen:
+
+    octave --no-gui --eval RunTests
+
+## Indatafilen
+
+    environment -1
+    frequency 299.8
+    4 0 0 0      0 0     0.191 0.004
+    6 0 0 0.191  0 0.309 0.191 0.004
+    source 1 1 0
+
+| Rad | Betydelse |
+|-----|-----------|
+| `environment` | `1` = fri rymd, `-1` = perfekt ledande jord |
+| `frequency` | frekvens i MHz |
+| trådrad | antal segment (heltal, minst 1), ände 1 (x y z), ände 2 (x y z), radie. Allt i meter. |
+| `source` | puls, spänning i volt, fas i grader. En rad per källa, högst en källa per puls. |
+| `load` | puls, resistans och reaktans i ohm. Valfri. En rad per last, högst en last per puls. |
+| `sload` | S-parameterlast: puls, grad och sedan två tal för varje potens av S, se nedan. Valfri. |
+
+### S-parameterlast
+
+Impedansen är en kvot av två polynom i S = jω, så lasten följer med när
+frekvensen ändras. Efter graden kommer täljarens och nämnarens koefficient för
+S^0, sedan för S^1 och så vidare. R anges i ohm, L i µH och C i µF
+(1 pF = 1e-6 µF).
+
+| Last | Impedans | Rad |
+|------|----------|-----|
+| R och L i serie | R + SL | `sload puls 1  R 1  L 0` |
+| R, L och C i serie | (1 + S RC + S² LC) / (S C) | `sload puls 2  1 0  RC C  LC 0` |
+| Trap: R och L i serie, C parallellt | (R + S L) / (1 + S RC + S² LC) | `sload puls 2  R 1  L RC  0 LC` |
+
+`R`, `L`, `RC` och så vidare byts mot uträknade tal. Exempel: en trap på puls 8
+med R = 2 ohm, L = 0.02 µH och C = 5 pF:
+
+    sload 8 2  2 1  0.02 1e-5  0 1e-7
+
+### Regler
+
+Tal skrivs med decimalpunkt. En rad med något extra på slutet, till exempel en
+kommentar, ger felet `Bad line`.
+
+Pulsernas nummer står i geometritabellen som programmet skriver ut. Hur trådar,
+pulser och kopplingar fungerar beskrivs i C++-versionens
+[docs/GEOMETRI.md](https://github.com/sm5coi/Mininec-Claude/blob/v0.1/docs/GEOMETRI.md).
+
+## Så hänger programmet ihop
+
+    MainProgram
+      InputFile                     läser och kontrollerar indatafilen
+      FrequencyInput                våglängd och värden som beror på frekvensen
+      EnvironmentInput              jordens egenskaper
+      GeometryInput                 trådar, pulser och brytpunkter
+        Connections                 vilka trådändar som sitter ihop
+        GeometryOutput              skriver ut geometrin
+      ExcitationInput               sätter källorna
+      LoadsInput                    kontrollerar lasterna och skriver ut dem
+      ImpedanceMatrixCalculation    fyller matrisen och räknar ut strömmarna
+        Beta_247_315                ett element i matrisen
+          VectorPotentialPsi
+          Sub_273_312               skalärpotentialens del
+            ScalarPotentialPsi
+        AdditionOfLoads             lägger till lasterna på diagonalen
+        MatSolve                    högerled och lösning
+      SourceData                    skriver ut ström, impedans och effekt i källorna
+      PrintCurrents                 skriver ut strömmarna tråd för tråd
+
+`VectorPotentialPsi` och `ScalarPotentialPsi` beräknar integralen psi på samma sätt:
+
+    RelativeVectors                 vektorer till integrationens gränser
+    IntegratePsi                    Gausskvadratur
+      KernelEval                    kärnan
+        EllipticIntegral            elliptisk integral
+
+Programmet har inga globala variabler. Allt finns i structen `S`, som skickas
+till funktionerna. Fälten beskrivs i `MainProgram.m`.
+
+## Fjärrfält
+
+    S = MainProgram('MININEC_DIPOLE.INP');
+    FarFieldCalculation(S)
+
+Skriver ut antennvinsten i dBi för zenitvinklarna 0-90 grader vid azimut 0.
+Vinklarna ändras i `FarFieldCalculation.m` (`ZA`, `ZC`, `NZ` och `AA`, `AC`, `NA`).
+Fjärrfältet är rimlighetskontrollerat (halvvågsdipol och kvartsvågsantenn över
+jord), men inte jämfört med BASIC och inte med i `RunTests`.
+
+## Finns inte ännu
+
+- Närfält. `NearField.m` är påbörjad men ger inget resultat.
+- Verklig jord.
+- Menyn i BASIC. Programmet kör rakt igenom, som C++-versionen.
