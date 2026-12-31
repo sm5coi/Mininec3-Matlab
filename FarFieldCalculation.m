@@ -1,10 +1,17 @@
 function FarFieldCalculation(S)
 % S = MainProgram('MININEC_L.INP'); FarFieldCalculation(S)
 
-global FLG PWR NM BSd G Ua
-global CR CI G0
-
 g = S.geom;
+G = S.G;
+BSd = S.BSd;
+PWR = S.PWR;
+CR = real(S.CurrX);
+CI = imag(S.CurrX);
+G0 = S.G0;
+NM = S.media.NM;
+NR = S.media.NR;
+TB = S.media.TB;
+Ua = S.media.Ua;
 CA = g.CABG(:,1);
 CB = g.CABG(:,2);
 CG = g.CABG(:,3);
@@ -17,9 +24,7 @@ dForm =' %3d           %3d          % 8.3f      % 8.3f      % 8.3f\n';
 %Ua(1) = 0;
 % 620 REM ********** FAR FIELD CALCULATION **********
 % 621 IF FLG < 2 THEN GOSUB 196
-if (FLG < 2)
-    ImpedanceMatrixCalculation(S,[]);
-end
+% Strömmarna är alltid beräknade, de finns i S.CurrX.
 % 622 O2 = PWR
 O2 = PWR;
 % 623 REM ----- TABULATE IMPEDANCE

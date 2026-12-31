@@ -6,8 +6,6 @@ function freq = FrequencyInput(F)
 % freq.SRM   radie där den förenklade kärnan används
 % freq.S0    virtuell dipollängd för närfältet
 
-global P FLG
-
 % 1131 REM ********** FREQUENCY INPUT **********
 % 1134 INPUT "FREQUENCY (MHZ)";F
 % 1136 IF O$>"C" THEN PRINT #3, " ":PRINT #3, "FREQUENCY (MHZ):";F
@@ -21,8 +19,7 @@ M = 4.77783352*W;
 SRM = 0.0001*W;
 fprintf('    WAVE LENGTH = %10.3f METERS\n', W)
 % 1145 REM ----- 2 PI / WAVELENGTH
-W = 2*P/W;
+W = 2*pi/W;
 W2 = W*W/2;
 freq = struct('F',F,'W',W,'W2',W2,'M',M,'SRM',SRM,'S0',S0);
-FLG = 0;
 return

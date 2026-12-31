@@ -1,16 +1,16 @@
 function NearField(S)
 % S = MainProgram('MININEC_L.INP'); NearField(S)
 
-global FLG PWR NM BSd G Ua
-global CR CI G0
-
 g = S.geom;
+G = S.G;
+BSd = S.BSd;
+PWR = S.PWR;
+CR = real(S.CurrX);
+CI = imag(S.CurrX);
 % 873 REM ********** NEAR FIELD CALCULATION **********
 % 874 REM ----- ENSURE CURRENTS HAVE BEEN CALCULATED
 % 875 IF FLG < 2 THEN GOSUB 196
-if (FLG < 2)
-    ImpedanceMatrixCalculation(S,[]);
-end
+% Strömmarna är alltid beräknade, de finns i S.CurrX.
 % 876 O2 = PWR
 O2 = PWR;
 % 877 PRINT #3, " "

@@ -4,7 +4,7 @@ function sources = ExcitationInput(N,inputSources)
 %   pulse        E(I) i BASIC
 %   real, imag   spänningens real- och imaginärdel, L(I) och M(I) i BASIC
 
-global P0 FLG
+P0 = pi/180;                    % 1498 REM ----- CHANGES DEGREES TO RADIANS
 
 % 1429 REM ********** EXCITATION INPUT **********
 sources = struct('pulse',{},'real',{},'imag',{});
@@ -24,5 +24,4 @@ for I = 1:NS
     sources(I).real = VM*cos(VP*P0);    % 1449 L(I)=VM*COS(VP*P0)
     sources(I).imag = VM*sin(VP*P0);    % 1450 M(I)=VM*SIN(VP*P0)
 end
-if FLG == 2, FLG = 1; end
 return

@@ -1,20 +1,8 @@
-function CurrX = ImpedanceMatrixCalculation(S,CurrX)
-
-global G FLG P1 P2
-global I J F4 F5 F6 F7 F8 ZR ZI
+function CurrX = ImpedanceMatrixCalculation(S)
 
 g = S.geom;
 
 % 195 REM ********** IMPEDANCE MATRIX CALCULATION **********
-if FLG == 1                             % 196 IF FLG=1 THEN 428
-    [CurrX] = MatSolve(S,Z);
-    SourceData(S,CurrX);
-    return
-end
-if FLG == 2                             % 197 IF FLG=2 THEN 477
-    SourceData(S,CurrX);
-    return
-end
 % 203 REM ----- ZERO IMPEDANCE MATRIX
 ZR = zeros(g.N,g.N);
 ZI = zeros(g.N,g.N);
@@ -47,7 +35,7 @@ for I =1:g.N % 211 FOR I=1 TO N  (to 336)
         F7 = 1;                         % 228 F7=1
 
         % 229 REM ----- IMAGE LOOP
-        for K = 1:-2:G                  % 230
+        for K = 1:-2:S.G                % 230
             if ~(g.Cp(J,1) ~= -g.Cp(J,2)) % 231
                 if K < 0, continue, end % 232 IF K<0 THEN 332
                 F6 = F4;                % 233 F6=F4
@@ -55,7 +43,9 @@ for I =1:g.N % 211 FOR I=1 TO N  (to 336)
             end
             F8 = 0;                     % 235 F8=0
             if K < 0                    % 236 IF K<0 THEN 248
-                Beta_247_315(S,I,J,K,J1,J2,T5,T6,T7) % *******************
+                [DR,DI] = Beta_247_315(S,I,J,K,J1,J2,T5,T6,T7,F4,F5,F6,F7,F8);
+                ZR(I,J) = ZR(I,J) + DR; % 314 ZR(I,J)=ZR(I,J)+K*(D1+U1)
+                ZI(I,J) = ZI(I,J) + DI; % 315 ZI(I,J)=ZI(I,J)+K*(D2+U2)
             else
                 % 237 REM ----- SET FLAG TO AVOID REDUNANT CALCULATIONS
                 L238 = I1 ~= I2;
@@ -71,7 +61,9 @@ for I =1:g.N % 211 FOR I=1 TO N  (to 336)
                 end
 
                 if ZR(I,J) == 0         % 246 IF ZR(I,J)<>0 THEN 317
-                    Beta_247_315(S,I,J,K,J1,J2,T5,T6,T7)  % *******************
+                    [DR,DI] = Beta_247_315(S,I,J,K,J1,J2,T5,T6,T7,F4,F5,F6,F7,F8);
+                    ZR(I,J) = ZR(I,J) + DR; % 314
+                    ZI(I,J) = ZI(I,J) + DI; % 315
                 end
             end
 
@@ -97,12 +89,10 @@ for I =1:g.N % 211 FOR I=1 TO N  (to 336)
     end  % 333 NEXT J
 end  % 336 NEXT I
 
-AdditionOfLoads(S);                     % 342-374
+[ZR,ZI] = AdditionOfLoads(S,ZR,ZI);     % 342-374
 
 Z = complex(ZR,ZI);
 
-[CurrX] = MatSolve(S,Z);
-
-SourceData(S,CurrX);
+CurrX = MatSolve(S,Z);
 
 return  % 495 RETURN

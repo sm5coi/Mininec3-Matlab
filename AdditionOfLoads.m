@@ -1,6 +1,4 @@
-function AdditionOfLoads(S)
-
-global ZR ZI
+function [ZR,ZI] = AdditionOfLoads(S,ZR,ZI)
 
 g = S.geom;
 

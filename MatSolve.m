@@ -1,7 +1,4 @@
-function [CurrX] = MatSolve(S,Z)
-
-global FLG
-global CR CI
+function CurrX = MatSolve(S,Z)
 
 g = S.geom;
 
@@ -20,13 +17,6 @@ end                                     % 437 NEXT J
 
 b = complex(CR,CI);
 
-FLG = 2;
-
-CurrX = Z\b;
-
-% Som i BASIC (438-474): strömmarna ersätter högerledet i CR och CI.
-% FarFieldCalculation och NearField läser strömmarna där.
-CR = real(CurrX);
-CI = imag(CurrX);
+CurrX = Z\b;                            % 375-425 och 438-474
 
 return

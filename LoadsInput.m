@@ -1,15 +1,10 @@
 function loads = LoadsInput(N,loads)
 % loads   en struct per last, se InputFile
 
-global FLG
-
 % 1454 REM ********** LOADS INPUT **********
 NL = numel(loads);                      % 1456 INPUT NL
 % 1461 IF NL<1 THEN 1492
-if NL < 1
-    FLG = 0;
-    return
-end
+if NL < 1, return, end
 
 % 1472 IF LP(I)>N THEN PRINT "PULSE NUMBER EXCEEDS NUMBER OF PULSES..."
 for I = 1:NL
@@ -41,7 +36,5 @@ for I = 1:NL
         loads(I).pulse, loads(I).resistance, loads(I).reactance)
     % 1491 NEXT I
 end
-% 1492 FLG=0
-FLG = 0;
 % 1493 RETURN
 return

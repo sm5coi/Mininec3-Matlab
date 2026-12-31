@@ -1,6 +1,5 @@
-function Beta_247_315(S,I,J,K,J1,J2,T5,T6,T7)
-
-global F4 F5 F6 F7 F8 ZR ZI
+function [DR,DI] = Beta_247_315(S,I,J,K,J1,J2,T5,T6,T7,F4,F5,F6,F7,F8)
+% DR, DI   det som ska adderas till ZR(I,J) och ZI(I,J)
 
 g = S.geom;
 
@@ -40,11 +39,11 @@ D2=S.freq.W2*(X3*T5+Y3*T6+Z3*T7);   % 272 D2=W2*(X3*T5+Y3*T6+Z3*T7)
 
 
 
-[U1,U2] = Sub_273_312(S,I,J,K, J1, J2, T1, T2, U1, U2, P1, P3);
+[U1,U2] = Sub_273_312(S,I,J,K, J1, J2, T1, T2, U1, U2, P1, P3, F5, F8);
 
 % 313 REM ----- SUM INTO IMPEDANCE MATRIX
-ZR(I,J)=ZR(I,J)+K*(D1+U1);          % 314 ZR(I,J)=ZR(I,J)+K*(D1+U1)
-ZI(I,J)=ZI(I,J)+K*(D2+U2);          % 315 ZI(I,J)=ZI(I,J)+K*(D2+U2)
+DR = K*(D1+U1);                     % 314 ZR(I,J)=ZR(I,J)+K*(D1+U1)
+DI = K*(D2+U2);                     % 315 ZI(I,J)=ZI(I,J)+K*(D2+U2)
 
 return
 

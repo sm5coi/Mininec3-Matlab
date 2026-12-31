@@ -1,7 +1,5 @@
 function [T1,T2] = IntegratePsi(S,I,J,K,X2,Y2,Z2,V1,V2,V3,P2,P3,P4,FVS)
 
-global CSd
-
 g = S.geom;
 Ap4 = g.A(P4);
 Sa4 = g.Sa(P4);
@@ -33,7 +31,7 @@ L = 7;                          % 150 L=7
 T = (D0 + D3)/Sa4;           % 151 T=(D0+D3)/S(P4)
 
 % 152 REM ----- CRITERIA FOR EXACT KERNEL Csd == 'N', N = NEAR FIELD
-if (T > 1.1) || (CSd == 'N')  % 153 IF T>1.1 THEN 165 % 154 IF C$="N" THEN 165
+if (T > 1.1) || (S.CSd == 'N')  % 153 IF T>1.1 THEN 165 % 154 IF C$="N" THEN 165
     if T > 6, L = 3; end        % 165 IF T>6 THEN L=3
     if T > 10, L = 1; end       % 166 IF T>10 THEN L=1
 else

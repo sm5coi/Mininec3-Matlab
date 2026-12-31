@@ -1,6 +1,4 @@
-function [U1, U2] = Sub_273_312(S,I,J,K, J1, J2, T1, T2, U1, U2, P1, P3)
-
-global F5 F8
+function [U1, U2] = Sub_273_312(S,I,J,K, J1, J2, T1, T2, U1, U2, P1, P3, F5, F8)
 
 g = S.geom;
 

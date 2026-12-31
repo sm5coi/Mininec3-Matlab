@@ -1,21 +1,16 @@
 function PrintCurrents(S)
 
-global G BSd cForm dForm
-persistent CurrX
-
 g = S.geom;
+G = S.G;
+CurrX = S.CurrX;
 
 Rub1 = 'PULSE         REAL          IMAGINARY     MAGNITUDE     PHASE\n';
 Rub2 = ...
     ' NO.          (AMPS)        (AMPS)        (AMPS)        (DEGREES)\n';
 
-cForm = '  %c           % 12.6E % 12.6E % 12.6E % 9.5f\n';
-dForm = '%3d           % 12.6E % 12.6E % 12.6E % 9.5f\n';
-
 % 496 REM ********** PRINT CURRENTS **********
-CurrX = ImpedanceMatrixCalculation(S,CurrX);
 Ss = 'N';
-fprintf('\n%s CURRENT DATA %s\n', BSd, BSd);
+fprintf('\n%s CURRENT DATA %s\n', S.BSd, S.BSd);
 for K = 1:g.NW % 501 FOR K=1 TO NW (to 555)
     %*** A ***
     if ~(Ss == 'Y')
@@ -37,18 +32,18 @@ for K = 1:g.NW % 501 FOR K=1 TO NW (to 555)
         %*** E ***
         Ep = 1;
         [IJu, Is] = SortJunctionCurrents(g, Ep, I, C, K, CurrX);
-        PrintOutS(cForm, Is, IJu);
+        PrintOutS(Is, IJu);
         if ~(N1 == 0) %*** ~F ***
             if ~(C == K) %*** ~G ***
                 if (Is == 'J'), N1 = N1 + 1; end %*** H ***
             end
             for I = N1:N2-1 %*** I ***
-                PrintOutD(dForm, I, CurrX(I));
+                PrintOutD(I, CurrX(I));
             end
         end
     else %*** E..I ***
         for I = N1:N2-1 %*** I ***
-            PrintOutD(dForm, I, CurrX(I));
+            PrintOutD(I, CurrX(I));
         end
     end
     
@@ -60,13 +55,13 @@ for K = 1:g.NW % 501 FOR K=1 TO NW (to 555)
         Ep = 2;
         [IJu, Is] = SortJunctionCurrents(g, Ep, I, C, K, CurrX);
         if ((N1 == 0) && (N2 == 0)) || (N1 > N2) %*** N or O ****
-            PrintOutS(cForm,Is,IJu);        %*** T ***
+            PrintOutS(Is,IJu);              %*** T ***
         else
             if (C == K) %*** P ***
                 fAlfa_2(g,K,N2,CurrX(N2),IJu,Is)
             else
                 if (Is == 'J') %*** Q ***
-                    PrintOutS(cForm,Is,IJu);
+                    PrintOutS(Is,IJu);
                 else
                     fAlfa_2(g,K,N2,CurrX(N2),IJu,Is)
                 end
@@ -79,30 +74,29 @@ end % 555 NEXT K
 return
 
 
-function PrintOutD(format, i, Cx)
+function PrintOutD(i, Cx)
 
-fprintf(format, i, real(Cx), imag(Cx), abs(Cx), angle(Cx)*180/pi);
+fprintf('%3d           % 12.6E % 12.6E % 12.6E % 9.5f\n', ...
+    i, real(Cx), imag(Cx), abs(Cx), angle(Cx)*180/pi);
 return
 
-function PrintOutS(format, s, Cx)
+function PrintOutS(s, Cx)
 
-fprintf(format, s, real(Cx), imag(Cx), abs(Cx), angle(Cx)*180/pi);
+fprintf('  %c           % 12.6E % 12.6E % 12.6E % 9.5f\n', ...
+    s, real(Cx), imag(Cx), abs(Cx), angle(Cx)*180/pi);
 return
 
 
 function fAlfa_2(g,K,N2,Cx,IJu,Is)
 
-global dForm cForm
-
-PrintOutD(dForm, N2, Cx)
+PrintOutD(N2, Cx)
 if ~(g.J1a(K) == 1)
-    PrintOutS(cForm, Is, IJu);
+    PrintOutS(Is, IJu);
 end
 return
 
 
 function [IJu,Is] = SortJunctionCurrents(g, Ep, I, C, K, Cx)
-
 
 Is = 'E';
 IJu = complex(0,0);
@@ -142,7 +136,6 @@ return
 function C = WireOf(g,I,side)
 % C%(I,side). En tråd med ett segment och en fri ände har pulsnummer 0 i Na.
 % I BASIC är C%(0,side) = 0, men i Matlab börjar index på 1.
-
 
 C = 0;
 if I > 0, C = g.Cp(I,side); end

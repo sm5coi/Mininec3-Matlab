@@ -1,9 +1,10 @@
-function SourceData(S,CurrX)
+function PWR = SourceData(S)
+% PWR   total effekt i källorna
 
-global BSd PWR
+CurrX = S.CurrX;
 
 % 476 REM ********** SOURCE DATA **********
-fprintf('\n%s SOURCE DATA %s\n', BSd, BSd);
+fprintf('\n%s SOURCE DATA %s\n', S.BSd, S.BSd);
 PWR = 0;
 NS = numel(S.sources);
 for I = 1:NS
