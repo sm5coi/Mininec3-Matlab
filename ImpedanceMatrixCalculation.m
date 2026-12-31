@@ -102,6 +102,8 @@ for I =1:N  % 211 FOR I=1 TO N  (to 336)
     end  % 333 NEXT J
 end  % 336 NEXT I
 
+AdditionOfLoads;                        % 342-374
+
 Z = complex(ZR,ZI);
 
 [CurrX] = MatSolve(Z);

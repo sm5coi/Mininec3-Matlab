@@ -5,16 +5,19 @@ function inp = InputFile(fileName)
 %   frequency 299.8             MHz
 %   4 0 0 0  0 0 0.191  0.004   segment, ände 1, ände 2, radie (meter)
 %   source 1 1 0                puls, volt, grader
+%   load 3 50 -20               puls, R, X (ohm), valfri
 %
 % inp.frequency    frekvens i MHz
 % inp.environment  1 eller -1
 % inp.wires        en rad per tråd:  [S1 X1 Y1 Z1 X2 Y2 Z2 A]
 % inp.sources      en rad per källa: [puls volt grader]
+% inp.loads        en struct per last: pulse, resistance, reactance
 
 inp.frequency = 0;
 inp.environment = 0;
 inp.wires = zeros(0,8);
 inp.sources = zeros(0,3);
+inp.loads = struct('pulse',{},'resistance',{},'reactance',{});
 
 fid = fopen(fileName,'r');
 if fid < 0, Fail(['Cannot open ' fileName]); end
@@ -41,8 +44,15 @@ for n = 1:numel(lines)
                 Fail(sprintf('Pulse %d has more than one source',v(1)));
             end
             inp.sources(end+1,:) = v;
-        case {'load','sload'}
-            Fail(['Loads are not implemented yet: ' line]);
+        case 'load'
+            v = ReadNumbers(words(2:end),3,line);
+            if v(1) ~= fix(v(1)), Fail(['Bad line: ' line]); end
+            newLoad.pulse = v(1);
+            newLoad.resistance = v(2);
+            newLoad.reactance = v(3);
+            inp.loads(end+1) = CheckLoad(newLoad,inp.loads);
+        case 'sload'
+            Fail(['S-parameter loads are not implemented yet: ' line]);
         otherwise                           % trådrad
             v = ReadNumbers(words,8,line);
             if v(1) < 1 || v(1) ~= fix(v(1))        % 1168, här även negativa tal och decimaltal
@@ -71,6 +81,14 @@ for I = 1:size(inp.wires,1)
     if inp.wires(I,8) <= 0                                      % 1181
         Fail(sprintf('Wire %d: radius must be greater than zero',I));
     end
+end
+end
+
+
+function newLoad = CheckLoad(newLoad,loads)
+% MININEC3 lägger ihop två laster på samma puls i serie. Här är det ett fel.
+if any([loads.pulse] == newLoad.pulse)
+    Fail(sprintf('Pulse %d has more than one load',newLoad.pulse));
 end
 end
 

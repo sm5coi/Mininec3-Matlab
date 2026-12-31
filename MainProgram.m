@@ -39,7 +39,7 @@ G = EnvironmentInput(inp.environment);
 % 1292 REM ----- EXCITATION INPUT
 ExcitationInput(N,inp.sources);
 % 1294 REM ----- LOADS/NETWORKS INPUT
-LoadsInput;
+LoadsInput(N,inp.loads);
 % 1296
 FLG = 0;
 fidPsi = fopen('PSI_DATA.dat','w');

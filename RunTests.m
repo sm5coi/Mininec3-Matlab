@@ -32,8 +32,8 @@ cases = {
     'tests/enseg_mitt.inp'           0
     'tests/enseg_anslut.inp'         0
     'tests/enseg_jord.inp'           0
-    'tests/laster_dipol.inp'         5
-    'tests/laster_jord.inp'          5
+    'tests/laster_dipol.inp'         0
+    'tests/laster_jord.inp'          0
     'tests/slaster_dipol.inp'        5
     'tests/slaster_jord.inp'         5
     };
@@ -53,8 +53,8 @@ errors = {
     'tests/err_segments_decimal.inp'   segments                                         0
     'tests/err_source_twice.inp'       'Pulse 5 has more than one source'               0
     'tests/err_no_pulses.inp'          'Source pulse must be 1-0'                       0
-    'tests/err_load_pulse.inp'         'Load pulse must be 1-9'                         5
-    'tests/err_load_twice.inp'         'Pulse 3 has more than one load'                 5
+    'tests/err_load_pulse.inp'         'Load pulse must be 1-9'                         0
+    'tests/err_load_twice.inp'         'Pulse 3 has more than one load'                 0
     'tests/err_sload_short.inp'        'Bad line: sload 3 2'                            5
     'tests/err_sload_infinite.inp'     'Load on pulse 3 has infinite impedance'         5
     };
