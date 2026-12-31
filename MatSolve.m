@@ -21,6 +21,11 @@ FLG = 2;
 Zinv = inv(Z);
 CurrX = Z\b;
 
+% Som i BASIC (438-474): strömmarna ersätter högerledet i CR och CI.
+% FarFieldCalculation och NearField läser strömmarna där.
+CR = real(CurrX);
+CI = imag(CurrX);
+
 save Slv
 
 return
