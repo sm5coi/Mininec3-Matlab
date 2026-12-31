@@ -1,19 +1,23 @@
-function SourceData(CurrX)
+function SourceData(S,CurrX)
 
-global NS Ea Ma La BSd PWR
+global BSd PWR
 
 % 476 REM ********** SOURCE DATA **********
 fprintf('\n%s SOURCE DATA %s\n', BSd, BSd);
 PWR = 0;
+NS = numel(S.sources);
 for I = 1:NS
-    cR = real(CurrX(Ea(I)));
-    cI = imag(CurrX(Ea(I)));
+    Ea = S.sources(I).pulse;
+    La = S.sources(I).real;
+    Ma = S.sources(I).imag;
+    cR = real(CurrX(Ea));
+    cI = imag(CurrX(Ea));
     T = cR*cR + cI*cI;
-    T1 = (La(I)*cR + Ma(I)*cI)/T;
-    T2 = (Ma(I)*cR - La(I)*cI)/T;
-    O2 = (La(I)*cR+Ma(I)*cI)/2;
+    T1 = (La*cR + Ma*cI)/T;
+    T2 = (Ma*cR - La*cI)/T;
+    O2 = (La*cR+Ma*cI)/2;
     PWR = PWR + O2;
-    fprintf('PULSE %d VOLTAGE = %5.1f%+5.1fj\n', Ea(I), La(I),Ma(I));
+    fprintf('PULSE %d VOLTAGE = %5.1f%+5.1fj\n', Ea, La,Ma);
     fprintf('CURRENT = (%e %+ej)\n', cR, cI);
     fprintf('IMPEDANCE = (%e %+ej)\n',T1, T2);
     fprintf('POWER = %e WATTS\n\n', O2);

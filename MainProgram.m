@@ -3,7 +3,9 @@ function S = MainProgram(fileName)
 % Utan filnamn läses MININEC_DIPOLE.INP.
 %
 % S är en struct med programmets data. Den motsvarar SimulationState i C++:
-%   S.freq    frekvensen, se FrequencyInput
+%   S.freq      frekvensen, se FrequencyInput
+%   S.sources   källorna, se ExcitationInput
+%   S.loads     lasterna, se InputFile
 
 global P P0 CSd BSd G0 G
 global N NW CABG Sa Na Cp Wp Xa Ya Za A ELM FLG
@@ -28,9 +30,9 @@ G = EnvironmentInput(inp.environment);
 % 1526 REM ----- GEOMETRY INPUT
 [N,NW,CABG,Sa,Na,Cp,Wp,Xa,Ya,Za,A,ELM] = GeometryInput(G,inp.wires);
 % 1292 REM ----- EXCITATION INPUT
-ExcitationInput(N,inp.sources);
+S.sources = ExcitationInput(N,inp.sources);
 % 1294 REM ----- LOADS/NETWORKS INPUT
-LoadsInput(N,inp.loads);
+S.loads = LoadsInput(N,inp.loads);
 % 1296
 FLG = 0;
 % Menyn (1528-1546) är borttagen. Strömmarna räknas ut direkt.

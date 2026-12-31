@@ -7,11 +7,11 @@ global A
 % 195 REM ********** IMPEDANCE MATRIX CALCULATION **********
 if FLG == 1                             % 196 IF FLG=1 THEN 428
     [CurrX] = MatSolve(S,Z);
-    SourceData(CurrX);
+    SourceData(S,CurrX);
     return
 end
 if FLG == 2                             % 197 IF FLG=2 THEN 477
-    SourceData(CurrX);
+    SourceData(S,CurrX);
     return
 end
 % 203 REM ----- ZERO IMPEDANCE MATRIX
@@ -102,6 +102,6 @@ Z = complex(ZR,ZI);
 
 [CurrX] = MatSolve(S,Z);
 
-SourceData(CurrX);
+SourceData(S,CurrX);
 
 return  % 495 RETURN
