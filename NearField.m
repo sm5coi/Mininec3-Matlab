@@ -2,7 +2,6 @@ function NearField
 
 global FLG PWR NM F BSd G N Cp W Sa Wp Ua S0
 global CABG Xa Ya Za CR CI G0
-global fidPsi
 
 
 % 873 REM ********** NEAR FIELD CALCULATION **********

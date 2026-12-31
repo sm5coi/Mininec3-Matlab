@@ -1,12 +1,9 @@
-function [N,NW,CABG,Sa,Na,Cp,Wp,Xa,Ya,Za,A,ELM, g_] = GeometryInput(G,wires)
-
-g_ = struct('N',[],'NW',[]); 
+function [N,NW,CABG,Sa,Na,Cp,Wp,Xa,Ya,Za,A,ELM] = GeometryInput(G,wires)
 
 % 1150 REM ********** GEOMETRY INPUT **********
 % 1151 REM ----- WHEN GEOMETRY IS CHANGED, ENVIRONMENT MUST BE CHECKED
 % 1155 INPUT "NO. OF WIRES";NW
 NW = size(wires,1);
-g_.NW = NW;
 ELM = zeros(2*NW,3);
 % 1161 REM ----- INITIALIZE NUMBER OF PULSES TO ZERO
 N = 0;
@@ -85,12 +82,6 @@ for I = 1:NW
         Za(I1)=XYZ2(3);
     end
 end
-g_.N = N;
-g_.CABG = CABG;
 % 1256 1291 ********** GEOMETRY OUTPUT **********
-fprintf('Before GeometryOutput.\n');
-Wp
 Cp = GeometryOutput(N,Wp,NW,Na,Xa,Ya,Za,A,Cp);
-fprintf('After GeometryOutput.\n');
-Cp
 return

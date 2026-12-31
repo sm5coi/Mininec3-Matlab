@@ -2,7 +2,6 @@ function FarFieldCalculation
 
 global FLG PWR NM F BSd G N Cp W Sa Wp Ua
 global CABG Xa Ya Za CR CI G0
-global fidPsi
 
 
 CA = CABG(:,1);
@@ -46,7 +45,7 @@ end
 % 634 PRINT #3, " "
 % 635 PRINT #3, B$; "     FAR FIELD      "; B$
 % 636 PRINT #3, " "
-fprintf(fidPsi, '\n%s     FAR FIELD      %s\n', BSd, BSd);
+fprintf('\n%s     FAR FIELD      %s\n', BSd, BSd);
 % 637 REM ----- INPUT VARIABLES FOR FAR FIELD CALCULATION
 % 638 INPUT "CALCULATE PATTERN IN DBI OR VOLTS/METER (D/V)"; P$
 Ps = 'D';
@@ -78,7 +77,7 @@ ZC = 10;
 NZ = 10;
 % 658 IF NZ = 0 THEN NZ = 1
 % 659 IF O$ > "C" THEN PRINT #3, A$; ": "; ZA; ","; ZC; ","; NZ
-fprintf(fidPsi, '%s %5.1f %5.1f %5.1f\n', As1, ZA, ZC, NZ);
+fprintf('%s %5.1f %5.1f %5.1f\n', As1, ZA, ZC, NZ);
 
 % 660 A$ = "AZIMUTH ANGLE: INITIAL,INCREMENT,NUMBER"
 As2 = 'AZIMUTH ANGLE: INITIAL, INCREMENT, NUMBER';
@@ -93,7 +92,7 @@ if (NA == 0)
 end
 % 664 IF O$ > "C" THEN PRINT #3, A$; ": "; AA; ","; AC; ","; NA
 % fprintf( dForm, I, CR(I), CI(I), S1, S2);
-fprintf(fidPsi, '%s %5.1f %5.1f %5.1f\n\n', As2, AA, AC, NA);
+fprintf('%s %5.1f %5.1f %5.1f\n\n', As2, AA, AC, NA);
 % 665 PRINT #3, " "
 % 666 REM ********** FILE FAR FIELD DATA **********
 % 667 INPUT "FILE PATTERN (Y/N)"; S$
@@ -110,14 +109,14 @@ fprintf(fidPsi, '%s %5.1f %5.1f %5.1f\n\n', As2, AA, AC, NA);
 K9u = .016678 / PWR;
 % 678 REM ----- PATTERN HEADER
 % 679 PRINT #3, B$; "    PATTERN DATA    "; B$
-fprintf(fidPsi, '\n%s    PATTERN DATA    %s\n', BSd, BSd);
+fprintf('\n%s    PATTERN DATA    %s\n', BSd, BSd);
 
 % 680 IF P$ = "V" GOTO 685
 % 681 PRINT #3, "ZENITH", "AZIMUTH", "VERTICAL", "HORIZONTAL", "TOTAL"
-fprintf(fidPsi, Rub3);
+fprintf(Rub3);
 % 682 A$ = "PATTERN (DB)"
 % 683 PRINT #3, " ANGLE", " ANGLE", A$, A$, A$
-fprintf(fidPsi, Rub4);
+fprintf(Rub4);
 % 684 GOTO 692
 % 685 IF RD > 0 THEN PRINT #3, TAB(15); "RADIAL DISTANCE = "; RD; " METERS"
 % 686 PRINT #3, TAB(15); "POWER LEVEL = "; PWR * F1 * F1; " WATTS"
@@ -404,7 +403,7 @@ for I1 = 1:NA
                     Z2 = Z2 + CG(L) * W7;
                 end
                 %                 812 NEXT F5
-                % fprintf(fidPsi,'%d %e %e %e %e %e %e\n', I, X1, X2, Y1, Y2, Z1, Z2);
+                % fprintf('%d %e %e %e %e %e %e\n', I, X1, X2, Y1, Y2, Z1, Z2);
             end
             %             813 NEXT I
         end
@@ -418,7 +417,7 @@ for I1 = 1:NA
         X4 = -(X1 * V1 + Y1 * V2) * G0;
         %         818 X3 = (X2 * V1 + Y2 * V2) * G0
         X3 = (X2 * V1 + Y2 * V2) * G0;
-        % fprintf(fidPsi,'818 %d %e %e %e %e %e %e\n', I2, V1, V2, H1, H2, X3, X4);
+        % fprintf('818 %d %e %e %e %e %e %e\n', I2, V1, V2, H1, H2, X3, X4);
         %         819 IF P$ = "D" THEN 827
         %         820 IF RD = 0 THEN 842
         %         821 H1 = H1 / RD
@@ -440,7 +439,7 @@ for I1 = 1:NA
         T2 = K9u * (X3 * X3 + X4 * X4);
         %         832 T3 = T1 + T2
         T3 = T1 + T2;
-        % fprintf(fidPsi, '832 %d %e %e %e\n', I2, T1, T2, T3);
+        % fprintf('832 %d %e %e %e\n', I2, T1, T2, T3);
         %         833 REM ----- CALCULATE VALUES IN DB
         %         834 IF T1 > 1E-30 THEN P1 = 4.343 * LOG(T1)
         if (T1 > 1e-30), P1 = 4.343*log(T1); end
@@ -449,7 +448,7 @@ for I1 = 1:NA
         %         836 IF T3 > 1E-30 THEN P3 = 4.343 * LOG(T3)
         if (T3 > 1e-30), P3 = 4.343*log(T3); end
         %         837 PRINT #3, Q2; TAB(15); Q1; TAB(29); P1; TAB(43); P2; TAB(57); P3
-        fprintf(fidPsi, dForm, Q2, Q1, P1, P2, P3);
+        fprintf(dForm, Q2, Q1, P1, P2, P3);
         %         838 IF S$ = "Y" THEN PRINT #1, Q2; ","; Q1; ","; P1; ","; P2; ","; P3
         %         839 GOTO 866
         %         840 REM ----- PATTERN IN VOLTS/METER
@@ -481,7 +480,7 @@ for I1 = 1:NA
         
         %         865 REM ----- INCREMENT ZENITH ANGLE
         %         866 Q2 = Q2 + ZC
-        % fprintf(fidPsi,'I2: %d %e %e %e %e %e %e %e\n', I2, R1, R2, R3, T1, T2, T3, U4);
+        % fprintf('I2: %d %e %e %e %e %e %e %e\n', I2, R1, R2, R3, T1, T2, T3, U4);
         Q2 = Q2 + ZC;
     end
     %     867 NEXT I2

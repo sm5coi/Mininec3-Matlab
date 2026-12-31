@@ -3,7 +3,6 @@ function CurrX = ImpedanceMatrixCalculation(CurrX)
 global N G Cp FLG CABG Sa P1 P2
 global I J F4 F5 F6 F7 F8 ZR ZI
 global A
-% global fidZRZI
 
 % 195 REM ********** IMPEDANCE MATRIX CALCULATION **********
 if FLG == 1                             % 196 IF FLG=1 THEN 428
@@ -38,10 +37,6 @@ for I =1:N  % 211 FOR I=1 TO N  (to 336)
 
     % 221 REM ----- COMPUTE COLUMN J OF ROW I (SOURCE LOOP)
     for J = 1:N  % 222 FOR J=1 TO N (to 333)
-
-        if ((I == 5) && (J == 5))
-            q0 = 1;
-        end
 
         J1 = abs(Cp(J,1));              % 223 J1=ABS(C%(J,1))
         J2 = abs(Cp(J,2));              % 224 J2=ABS(C%(J,2))
@@ -98,7 +93,6 @@ for I =1:N  % 211 FOR I=1 TO N  (to 336)
             ZR(P2,P1) = ZR(I,J);        % 330 ZR(P2,P1)=ZR(I,J)
             ZI(P2,P1) = ZI(I,J);        % 331 ZI(P2,P1)=ZI(I,J)
         end                             % 332 NEXT K
-        %fprintf(fidZRZI,'332 %d %d %e %e\n', I, J, ZR(I,J), ZI(I,J));
     end  % 333 NEXT J
 end  % 336 NEXT I
 
@@ -109,7 +103,5 @@ Z = complex(ZR,ZI);
 [CurrX] = MatSolve(Z);
 
 SourceData(CurrX);
-
-save ZRZI
 
 return  % 495 RETURN
