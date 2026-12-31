@@ -1,4 +1,4 @@
-function PrintCurrents
+function PrintCurrents(S)
 
 global NW Na G BSd J1a cForm dForm
 persistent CurrX
@@ -11,7 +11,7 @@ cForm = '  %c           % 12.6E % 12.6E % 12.6E % 9.5f\n';
 dForm = '%3d           % 12.6E % 12.6E % 12.6E % 9.5f\n';
 
 % 496 REM ********** PRINT CURRENTS **********
-CurrX = ImpedanceMatrixCalculation(CurrX);
+CurrX = ImpedanceMatrixCalculation(S,CurrX);
 Ss = 'N';
 fprintf('\n%s CURRENT DATA %s\n', BSd, BSd);
 for K = 1:NW  % 501 FOR K=1 TO NW (to 555)

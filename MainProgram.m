@@ -1,9 +1,12 @@
-function MainProgram(fileName)
+function S = MainProgram(fileName)
 % MainProgram('MININEC_L.INP')
 % Utan filnamn läses MININEC_DIPOLE.INP.
+%
+% S är en struct med programmets data. Den motsvarar SimulationState i C++:
+%   S.freq    frekvensen, se FrequencyInput
 
 global P P0 CSd BSd G0 G
-global N NW CABG Sa Na Cp Wp Xa Ya Za A ELM FLG F
+global N NW CABG Sa Na Cp Wp Xa Ya Za A ELM FLG
 
 if nargin < 1, fileName = 'MININEC_DIPOLE.INP'; end
 
@@ -20,8 +23,7 @@ G0 = 29.979221;
 fprintf('%s%s\n', BSd, BSd)
 inp = InputFile(fileName);
 fprintf('INPUT FILE: %s\n', fileName)
-F = inp.frequency;
-FrequencyInput(F);
+S.freq = FrequencyInput(inp.frequency);
 G = EnvironmentInput(inp.environment);
 % 1526 REM ----- GEOMETRY INPUT
 [N,NW,CABG,Sa,Na,Cp,Wp,Xa,Ya,Za,A,ELM] = GeometryInput(G,inp.wires);
@@ -33,6 +35,8 @@ LoadsInput(N,inp.loads);
 FLG = 0;
 % Menyn (1528-1546) är borttagen. Strömmarna räknas ut direkt.
 CSd = 'C';      % IntegratePsi läser CSd: 'N' betyder närfält
-PrintCurrents;
+PrintCurrents(S);
+
+if nargout == 0, clear S, end       % annars skrivs S ut som ans
 
 return

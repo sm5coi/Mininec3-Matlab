@@ -1,6 +1,12 @@
-function FrequencyInput(F)
+function freq = FrequencyInput(F)
+% freq.F     frekvens i MHz
+% freq.W     vågtal, 2*pi/våglängd
+% freq.W2    W*W/2
+% freq.M     1/(4*pi*omega*epsilon)
+% freq.SRM   radie där den förenklade kärnan används
+% freq.S0    virtuell dipollängd för närfältet
 
-global P FLG S0 M SRM W W2
+global P FLG
 
 % 1131 REM ********** FREQUENCY INPUT **********
 % 1134 INPUT "FREQUENCY (MHZ)";F
@@ -17,5 +23,6 @@ fprintf('    WAVE LENGTH = %10.3f METERS\n', W)
 % 1145 REM ----- 2 PI / WAVELENGTH
 W = 2*P/W;
 W2 = W*W/2;
+freq = struct('F',F,'W',W,'W2',W2,'M',M,'SRM',SRM,'S0',S0);
 FLG = 0;
 return

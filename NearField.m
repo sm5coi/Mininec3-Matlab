@@ -1,6 +1,7 @@
-function NearField
+function NearField(S)
+% S = MainProgram('MININEC_L.INP'); NearField(S)
 
-global FLG PWR NM F BSd G N Cp W Sa Wp Ua S0
+global FLG PWR NM BSd G N Cp Sa Wp Ua
 global CABG Xa Ya Za CR CI G0
 
 
@@ -8,7 +9,7 @@ global CABG Xa Ya Za CR CI G0
 % 874 REM ----- ENSURE CURRENTS HAVE BEEN CALCULATED
 % 875 IF FLG < 2 THEN GOSUB 196
 if (FLG < 2)
-    ImpedanceMatrixCalculation;
+    ImpedanceMatrixCalculation(S,[]);
 end
 % 876 O2 = PWR
 O2 = PWR;
@@ -118,11 +119,11 @@ for IZ = 1:NZ
                 %                 951 T7 = 0
                 T7 = 0;
                 %                 952 IF I = 1 THEN T5 = 2 * S0
-                if (I == 1), T5 = 2 * S0; end
+                if (I == 1), T5 = 2 * S.freq.S0; end
                 %                 953 IF I = 2 THEN T6 = 2 * S0
-                if (I == 2), T6 = 2 * S0; end
+                if (I == 2), T6 = 2 * S.freq.S0; end
                 %                 954 IF I = 3 THEN T7 = 2 * S0
-                if (I == 3), T7 = 2 * S0; end
+                if (I == 3), T7 = 2 * S.freq.S0; end
                 %                 955 U7 = 0
                 U7 = 0;
                 %                 956 U8 = 0

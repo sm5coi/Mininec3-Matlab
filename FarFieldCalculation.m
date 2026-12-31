@@ -1,6 +1,7 @@
-function FarFieldCalculation
+function FarFieldCalculation(S)
+% S = MainProgram('MININEC_L.INP'); FarFieldCalculation(S)
 
-global FLG PWR NM F BSd G N Cp W Sa Wp Ua
+global FLG PWR NM BSd G N Cp Sa Wp Ua
 global CABG Xa Ya Za CR CI G0
 
 
@@ -17,7 +18,7 @@ dForm =' %3d           %3d          % 8.3f      % 8.3f      % 8.3f\n';
 % 620 REM ********** FAR FIELD CALCULATION **********
 % 621 IF FLG < 2 THEN GOSUB 196
 if (FLG < 2)
-    ImpedanceMatrixCalculation;
+    ImpedanceMatrixCalculation(S,[]);
 end
 % 622 O2 = PWR
 O2 = PWR;
@@ -29,7 +30,7 @@ if ~(NM == 0)
         %     626 Z6 = T(I)
         Z6 = T(I);
         %     627 Z7 = -V(I) / (2 * P * F * 8.85E-06)
-        Z7 = -V(I)/(2*pi*F*8.85E-6);
+        Z7 = -V(I)/(2*pi*S.freq.F*8.85E-6);
         %     628 REM ----- FORM IMPEDANCE=1/SQR(DIELECTRIC CONSTANT)
         %     629 GOSUB 184
         [W6,W7] = ComplexSquareRoot(Z6, Z7);
@@ -186,7 +187,7 @@ for I1 = 1:NA
                     %                     721 L = ABS(C%(I, F5))
                     L = abs(Cp(I,F5));
                     %                     722 F3 = SGN(C%(I, F5)) * W * S(L) / 2
-                    F3 = sign(Cp(I,F5))*W*Sa(L)/2;
+                    F3 = sign(Cp(I,F5))*S.freq.W*Sa(L)/2;
                     %                     723 IF C%(I, 1) <> -C%(I, 2) THEN 725
                     if ~(Cp(I,1) ~= -Cp(I,2))
                         %                     724 IF F3 < 0 THEN 812
@@ -198,7 +199,7 @@ for I1 = 1:NA
                     if (K == 1)
                         %                     727 REM ----- STANDARD CASE
                         %                     728 S2 = W * (X(J) * R1 + Y(J) * R2 + Z(J) * K * R3)
-                        S2 = W*(Xa(J)*R1 + Ya(J)*R2 + Za(J)*K * R3);
+                        S2 = S.freq.W*(Xa(J)*R1 + Ya(J)*R2 + Za(J)*K * R3);
                         %                     729 S1 = COS(S2)
                         S1 = cos(S2);
                         %                     730 S2 = SIN(S2)
@@ -236,7 +237,7 @@ for I1 = 1:NA
                         if (NM == 0)
                             %                     727 REM ----- STANDARD CASE
                             %                     728 S2 = W * (X(J) * R1 + Y(J) * R2 + Z(J) * K * R3)
-                            S2 = W*(Xa(J)*R1 + Ya(J)*R2 + Za(J)*K * R3);
+                            S2 = S.freq.W*(Xa(J)*R1 + Ya(J)*R2 + Za(J)*K * R3);
                             %                     729 S1 = COS(S2)
                             S1 = cos(S2);
                             %                     730 S2 = SIN(S2)
@@ -370,7 +371,7 @@ for I1 = 1:NA
                     
                     %                     795 REM ----- COMPUTE CONTRIBUTION TO SUM
                     %                     796 S2 = W * (X(J) * R1 + Y(J) * R2 - (Z(J) - 2 * H(J2)) * R3)
-                    S2 = W * (X(J) * R1 + Y(J) * R2 - (Z(J) - 2 * H(J2)) * R3);
+                    S2 = S.freq.W * (X(J) * R1 + Y(J) * R2 - (Z(J) - 2 * H(J2)) * R3);
                     %                     797 S1 = COS(S2)
                     S1 = cos(S2);
                     %                     798 S2 = SIN(S2)

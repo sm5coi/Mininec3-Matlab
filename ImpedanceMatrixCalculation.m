@@ -1,4 +1,4 @@
-function CurrX = ImpedanceMatrixCalculation(CurrX)
+function CurrX = ImpedanceMatrixCalculation(S,CurrX)
 
 global N G Cp FLG CABG Sa P1 P2
 global I J F4 F5 F6 F7 F8 ZR ZI
@@ -6,7 +6,7 @@ global A
 
 % 195 REM ********** IMPEDANCE MATRIX CALCULATION **********
 if FLG == 1                             % 196 IF FLG=1 THEN 428
-    [CurrX] = MatSolve(Z);
+    [CurrX] = MatSolve(S,Z);
     SourceData(CurrX);
     return
 end
@@ -54,7 +54,7 @@ for I =1:N  % 211 FOR I=1 TO N  (to 336)
             end
             F8 = 0;                     % 235 F8=0
             if K < 0                    % 236 IF K<0 THEN 248
-                Beta_247_315(I,J,K,J1,J2,T5,T6,T7,A,Sa) % *******************
+                Beta_247_315(S,I,J,K,J1,J2,T5,T6,T7,A,Sa) % *******************
             else
                 % 237 REM ----- SET FLAG TO AVOID REDUNANT CALCULATIONS
                 L238 = I1 ~= I2;
@@ -70,7 +70,7 @@ for I =1:N  % 211 FOR I=1 TO N  (to 336)
                 end
 
                 if ZR(I,J) == 0         % 246 IF ZR(I,J)<>0 THEN 317
-                    Beta_247_315(I,J,K,J1,J2,T5,T6,T7,A,Sa)  % *******************
+                    Beta_247_315(S,I,J,K,J1,J2,T5,T6,T7,A,Sa)  % *******************
                 end
             end
 
@@ -96,11 +96,11 @@ for I =1:N  % 211 FOR I=1 TO N  (to 336)
     end  % 333 NEXT J
 end  % 336 NEXT I
 
-AdditionOfLoads;                        % 342-374
+AdditionOfLoads(S);                     % 342-374
 
 Z = complex(ZR,ZI);
 
-[CurrX] = MatSolve(Z);
+[CurrX] = MatSolve(S,Z);
 
 SourceData(CurrX);
 
