@@ -1,23 +1,18 @@
-function ExcitationInput(N)
+function ExcitationInput(N,sources)
 
-global MP P0 FLG Ea La Ma NS
+global P0 FLG Ea La Ma NS
 
 % 1429 REM ********** EXCITATION INPUT **********
-while 1
-    NS = 1; 
-    if NS < 1, NS = 1; end
-    if NS <= MP, break, end
-    fprintf('NO. OF SOURCES EXCEEDS DIMENSION ...\n')
-end
+NS = size(sources,1);           % 1433 INPUT NS
 %
 for I = 1:NS
-    while 1
-        res = [5,1,0] % PULSE NO., VOLTAGE MAGNITUDE, PHASE (DEGREES) [E V P]
-        EM = res(1);
-        VM = res(2);
-        VP = res(3);
-        if EM <= N, break, end
-        fprintf('PULSE NUMBER EXCEEDS NUMBER OF PULSES...\n')
+    % 1444 INPUT E(I),VM,VP
+    EM = sources(I,1);
+    VM = sources(I,2);
+    VP = sources(I,3);
+    % 1445 IF E(I)<=N THEN 1448
+    if EM < 1 || EM > N
+        error('MININEC:input','Source pulse must be 1-%d',N);
     end
     %
     Ea(I) = EM;

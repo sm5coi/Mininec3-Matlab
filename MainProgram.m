@@ -1,8 +1,12 @@
-function MainProgram
+function MainProgram(fileName)
+% MainProgram('MININEC_L.INP')
+% Utan filnamn läses MININEC_DIPOLE.INP.
 
 global MS ML MA MM MP P P0 CSd BSd Os G0 G
 global fidPsi fidGau fidZRZI
-global N NW CABG Sa Na Cp Wp Xa Ya Za A ELM 
+global N NW CABG Sa Na Cp Wp Xa Ya Za A ELM FLG
+
+if nargin < 1, fileName = 'MININEC_DIPOLE.INP'; end
 
 % 1 REM ****** MININEC(3) **********  NOSC CODE 822 (JCL CHANGE 9) 11-26-86
 % 4 REM ----- MAXIMUM NUMBER OF SEGMENTS (PULSES + 2 * WIRES) = 150
@@ -26,27 +30,24 @@ G0 = 29.979221;
 % 1513 REM ----- IDENTIFY OUTPUT DEVICE
 Os = 'D';
 fprintf('%s%s\n', BSd, BSd)
-FrequencyInput;
-G = EnvironmentInput;
+inp = InputFile(fileName);
+fprintf('INPUT FILE: %s\n', fileName)
+FrequencyInput(inp.frequency);
+G = EnvironmentInput(inp.environment);
 % 1526 REM ----- GEOMETRY INPUT
-[N,NW,CABG,Sa,Na,Cp,Wp,Xa,Ya,Za,A,ELM,g_] = GeometryInput(G);
-% 1528 REM ----- MENu
+[N,NW,CABG,Sa,Na,Cp,Wp,Xa,Ya,Za,A,ELM,g_] = GeometryInput(G,inp.wires);
+% 1292 REM ----- EXCITATION INPUT
+ExcitationInput(N,inp.sources);
+% 1294 REM ----- LOADS/NETWORKS INPUT
+LoadsInput;
+% 1296
+FLG = 0;
 fidPsi = fopen('PSI_DATA.dat','w');
 fidGau = fopen('GAUSS_DATA.dat','w');
 fidZRZI = fopen('Impedans.dat','w');
-while 1
-fprintf('   G - CHANGE GEOMETRY     C - COMPUTE/DISPLAY CURRENTS\n')
-fprintf('   E - CHANGE ENVIRONMENT  P - COMPUTE FAR-FIELD PATTERNS\n')
-fprintf('   X - CHANGE EXCITATION   N - COMPUTE NEAR-FIELDS\n')
-fprintf('   L - CHANGE LOADS\n')
-fprintf('   F - CHANGE FREQUENCY    Q - QUIT\n\n')
-CSd = input('   COMMAND ','s');
-CSd = upper(CSd);
-if CSd == 'P', FarFieldCalculation; end
-if CSd == 'C', PrintCurrents; end
-if CSd == 'N', NearField; end
-if CSd == 'Q', break, end
-end
+% Menyn (1528-1546) är borttagen. Strömmarna räknas ut direkt.
+CSd = 'C';      % Gosub135 läser CSd: 'N' betyder närfält
+PrintCurrents;
 
 fclose(fidPsi);
 fclose(fidGau);

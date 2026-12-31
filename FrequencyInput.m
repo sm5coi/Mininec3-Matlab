@@ -1,10 +1,9 @@
-function FrequencyInput
+function FrequencyInput(F)
 
 global P FLG S0 M SRM W W2
 
 % 1131 REM ********** FREQUENCY INPUT **********
 % 1134 INPUT "FREQUENCY (MHZ)";F
-F = 299.8
 % 1136 IF O$>"C" THEN PRINT #3, " ":PRINT #3, "FREQUENCY (MHZ):";F
 % 1137 W=299.8/F
 W = 299.8/F;

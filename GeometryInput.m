@@ -1,46 +1,20 @@
-function [N,NW,CABG,Sa,Na,Cp,Wp,Xa,Ya,Za,A,ELM, g_] = GeometryInput(G)
-
-global FLG
+function [N,NW,CABG,Sa,Na,Cp,Wp,Xa,Ya,Za,A,ELM, g_] = GeometryInput(G,wires)
 
 g_ = struct('N',[],'NW',[]); 
-
-ELM = zeros(4,3);
-
-INFILE = 1;
-
-if INFILE
-    fid = fopen('MININEC_THIN.INP','r');
-end
 
 % 1150 REM ********** GEOMETRY INPUT **********
 % 1151 REM ----- WHEN GEOMETRY IS CHANGED, ENVIRONMENT MUST BE CHECKED
 % 1155 INPUT "NO. OF WIRES";NW
-NW = 1;
+NW = size(wires,1);
 g_.NW = NW;
+ELM = zeros(2*NW,3);
 % 1161 REM ----- INITIALIZE NUMBER OF PULSES TO ZERO
 N = 0;
 for I = 1:NW
-    if INFILE
-        [S1,XYZ1,XYZ2,Radie] = ReadInfile(fid);
-        A(I) = Radie;
-    else
-        fprintf('\nWIRE NO. %d\n', I)
-        S1 = input('   NO. OF SEGMENTS ')
-        while 1
-            XYZ1 = input('   END ONE COORDINATES [X,Y,Z] ')
-            if (G >= 0)|| (XYZ1(3) >= 0), break, end
-            fprintf('Z CANNOT BE NEGATIVE\n');
-        end
-        while 1
-            XYZ2 = input('   END TWO COORDINATES [X,Y,Z] ')
-            if (G >= 0)|| (XYZ2(3) >= 0), break, end
-            fprintf('Z CANNOT BE NEGATIVE\n');
-        end
-        while 1
-            A(I) = input('                        RADIUS ')
-            if A(I) > 0, break, end
-        end
-    end
+    S1 = wires(I,1);            % 1167 INPUT S1
+    XYZ1 = wires(I,2:4);        % 1171 INPUT X1,Y1,Z1
+    XYZ2 = wires(I,5:7);        % 1175 INPUT X2,Y2,Z2
+    A(I) = wires(I,8);          % 1180 INPUT A(I)
     % 1182 REM ----- DETERMINE CONNECTIONS
     [ELM,I1,I2] = Connections(I,NW,G,XYZ1,XYZ2,A,S1,ELM);
     % 1189 REM ----- COMPUTE DIRECTION COSINES
@@ -117,22 +91,4 @@ Wp
 Cp = GeometryOutput(N,Wp,NW,Na,Xa,Ya,Za,A,Cp);
 fprintf('After GeometryOutput.\n');
 Cp
-% % 1292 REM ----- EXCITATION INPUT
-%ExcitationInput(N);
-ExcitationInput(10);
-% % 1294 REM ----- LOADS/NETWORKS INPUT
-LoadsInput;
-FLG = 0;
-return
-
-%************************************************
-
-function [S1,XYZ1,XYZ2,A] = ReadInfile(fid)
-
-L = fscanf(fid,'%f',8);
-S1 = L(1);
-XYZ1 = L(2:4)';
-XYZ2 = L(5:7)';
-A = L(8);
-
 return

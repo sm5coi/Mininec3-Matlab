@@ -1,0 +1,68 @@
+function inp = InputFile(fileName)
+% Läser indatafilen. Samma format som i C++-versionen:
+%
+%   environment -1              1 = fri rymd, -1 = perfekt ledande jord
+%   frequency 299.8             MHz
+%   4 0 0 0  0 0 0.191  0.004   segment, ände 1, ände 2, radie (meter)
+%   source 1 1 0                puls, volt, grader
+%
+% inp.frequency    frekvens i MHz
+% inp.environment  1 eller -1
+% inp.wires        en rad per tråd:  [S1 X1 Y1 Z1 X2 Y2 Z2 A]
+% inp.sources      en rad per källa: [puls volt grader]
+
+inp.frequency = 0;
+inp.environment = 0;
+inp.wires = zeros(0,8);
+inp.sources = zeros(0,3);
+
+fid = fopen(fileName,'r');
+if fid < 0, Fail(['Cannot open ' fileName]); end
+txt = fread(fid,[1 Inf],'*char');
+fclose(fid);
+
+lines = regexp(txt,'\r?\n','split');
+for n = 1:numel(lines)
+    line = strtrim(lines{n});
+    if isempty(line), continue, end         % tom rad
+    words = regexp(line,'\s+','split');
+
+    switch words{1}
+        case 'frequency'
+            inp.frequency = ReadNumbers(words(2:end),1,line);
+        case 'environment'
+            v = ReadNumbers(words(2:end),1,line);
+            if v ~= fix(v), Fail(['Bad line: ' line]); end
+            inp.environment = v;
+        case 'source'
+            v = ReadNumbers(words(2:end),3,line);
+            if v(1) ~= fix(v(1)), Fail(['Bad line: ' line]); end
+            inp.sources(end+1,:) = v;
+        case {'load','sload'}
+            Fail(['Loads are not implemented yet: ' line]);
+        otherwise                           % trådrad
+            inp.wires(end+1,:) = ReadNumbers(words,8,line);
+    end
+end
+
+if inp.frequency <= 0, Fail('Missing or invalid frequency'); end
+if abs(inp.environment) ~= 1, Fail('environment must be 1 or -1'); end
+if isempty(inp.wires), Fail('No wires'); end
+if isempty(inp.sources), Fail('No sources'); end
+end
+
+
+function v = ReadNumbers(words,count,line)
+% Exakt count tal med decimalpunkt. str2double räcker inte som kontroll,
+% eftersom den läser 299,8 som 2998.
+number = '^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$';
+ok = numel(words) == count;
+if ok, ok = ~any(cellfun(@isempty,regexp(words,number,'once'))); end
+if ~ok, Fail(['Bad line: ' line]); end
+v = str2double(words);
+end
+
+
+function Fail(message)
+error('MININEC:input','%s',message);
+end

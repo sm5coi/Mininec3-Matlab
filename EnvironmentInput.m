@@ -1,4 +1,4 @@
-function [G] = EnvironmentInput
+function [G] = EnvironmentInput(G)
 
 global NR Ua NM
 
@@ -8,7 +8,6 @@ Ua(1) = 0;
 NR=0;
 % 1370 REM ----- SET ENVIRONMENT
 % A$= 'ENVIRONMENT (+1 FOR FREE SPACE, -1 FOR GROUND PLANE)';
-G = 1
 if G == 1, return, end
 % 1378 REM ----- NUMBER OF MEDIA
 % 1379 A$=" NUMBER OF MEDIA (0 FOR PERFECTLY CONDUCTING GROUND)"
