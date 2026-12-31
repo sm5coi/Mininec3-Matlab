@@ -27,6 +27,11 @@ cases = {
     'tests/radie_lika_SRM.inp'       0
     'tests/tva_kallor.inp'           0
     'tests/tre_kallor_jord.inp'      0
+    'tests/enseg_forst.inp'          0
+    'tests/enseg_sist.inp'           0
+    'tests/enseg_mitt.inp'           0
+    'tests/enseg_anslut.inp'         0
+    'tests/enseg_jord.inp'           0
     'tests/laster_dipol.inp'         5
     'tests/laster_jord.inp'          5
     'tests/slaster_dipol.inp'        5

@@ -1,6 +1,6 @@
 function PrintCurrents
 
-global NW Na Cp G BSd Os J1a cForm dForm fidPsi
+global NW Na G BSd Os J1a cForm dForm fidPsi
 persistent CurrX
 
 Rub1 = 'PULSE         REAL          IMAGINARY     MAGNITUDE     PHASE\n';
@@ -25,7 +25,7 @@ for K = 1:NW  % 501 FOR K=1 TO NW (to 555)
     N1 = Na(K,1);
     N2 = Na(K,2);
     I = N1;
-    C = Cp(I,1);
+    C = WireOf(I,1);
     if (N1 == 0) && (N2 == 0), C = K; end
     %*** A ***
     if ~(G == 1)  % 512 IF G=1 THEN 515  %*** ~B ***
@@ -52,7 +52,7 @@ for K = 1:NW  % 501 FOR K=1 TO NW (to 555)
     end
     
     I = N2;
-    C = Cp(I,2);
+    C = WireOf(I,2);
     if ((N1 == 0) && (N2 == 0)), C = K; end
     
     if (G == 1) || ~(J1a(K) == 1) %*** K or ~L ***
@@ -104,7 +104,7 @@ return
 
 function [IJu,Is] = SortJunctionCurrents(Ep, I, C, K, Cx)
 
-global NW Na Cp
+global NW Na
 
 Is = 'E';
 IJu = complex(0,0);
@@ -117,13 +117,13 @@ for J = 1:NW
     L1 = Na(J,1);
     L2 = Na(J,2);
     if (Ep == 2)
-        CO = Cp(L2,2);
-        CT = Cp(L1,1);
+        CO = WireOf(L2,2);
+        CT = WireOf(L1,1);
         L3 = L2;
         L4 = L1;
     else
-        CO = Cp(L1,1);
-        CT = Cp(L2,2);
+        CO = WireOf(L1,1);
+        CT = WireOf(L2,2);
         L3 = L1;
         L4 = L2;
     end
@@ -138,4 +138,15 @@ for J = 1:NW
         Is = 'J';
     end
 end
+return
+
+
+function C = WireOf(I,side)
+% C%(I,side). En tråd med ett segment och en fri ände har pulsnummer 0 i Na.
+% I BASIC är C%(0,side) = 0, men i Matlab börjar index på 1.
+
+global Cp
+
+C = 0;
+if I > 0, C = Cp(I,side); end
 return

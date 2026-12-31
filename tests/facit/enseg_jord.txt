@@ -1,0 +1,37 @@
+******************** SOURCE DATA ********************
+PULSE 6 VOLTAGE = 1.0000 , 0.0000j
+CURRENT = 1.99889e-02 , -9.47904e-03j
+IMPEDANCE = 4.08430e+01 , 1.93683e+01j
+POWER = 0.00999446 WATTS
+
+
+************ CURRENT DATA ************
+
+WIRE NO. 1
+PULSE        REAL         IMAGINARY     MAGNITUDE     PHASE
+ NO.         (AMPS)       (AMPS)        (AMPS)        (DEGREES)
+   J    1.90647e-02   -1.02883e-02    2.16636e-02     -28.35362
+   1    1.74791e-02   -9.92928e-03    2.01024e-02     -29.59949
+   2    1.51873e-02   -8.98981e-03    1.76486e-02     -30.62247
+   3    1.22561e-02   -7.50895e-03    1.43734e-02     -31.49466
+   4    8.77022e-03   -5.53672e-03    1.03717e-02     -32.26462
+   5    4.79163e-03   -3.10798e-03    5.71132e-03     -32.96849
+   E    0.00000e+00    0.00000e+00    0.00000e+00       0.00000
+
+WIRE NO. 2
+PULSE        REAL         IMAGINARY     MAGNITUDE     PHASE
+ NO.         (AMPS)       (AMPS)        (AMPS)        (DEGREES)
+   6    1.99889e-02   -9.47904e-03    2.21226e-02     -25.37098
+   J    1.90647e-02   -1.02883e-02    2.16636e-02     -28.35362
+
+WIRE NO. 3
+PULSE        REAL         IMAGINARY     MAGNITUDE     PHASE
+ NO.         (AMPS)       (AMPS)        (AMPS)        (DEGREES)
+   E    0.00000e+00    0.00000e+00    0.00000e+00       0.00000
+   8    1.60141e-04    2.74250e-04    3.17581e-04      59.71837
+
+WIRE NO. 4
+PULSE        REAL         IMAGINARY     MAGNITUDE     PHASE
+ NO.         (AMPS)       (AMPS)        (AMPS)        (DEGREES)
+   9   -2.69276e-04   -1.99804e-04    3.35307e-04    -143.42450
+   E    0.00000e+00    0.00000e+00    0.00000e+00       0.00000
