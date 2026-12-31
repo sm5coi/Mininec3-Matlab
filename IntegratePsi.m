@@ -1,4 +1,12 @@
-function [T1,T2] = IntegratePsi(I,J,K,X2,Y2,Z2,V1,V2,V3,P2,P3,CSd,J2a,Wp,SRM,FVS,W,Ap4,Sa4)
+function [T1,T2] = IntegratePsi(S,I,J,K,X2,Y2,Z2,V1,V2,V3,P2,P3,P4,FVS)
+
+global CSd
+
+g = S.geom;
+Ap4 = g.A(P4);
+Sa4 = g.Sa(P4);
+SRM = S.freq.SRM;
+W = S.freq.W;
 
 Q = [0.288675135, 0.5, 0.430568156, 0.173927423, 0.169990522, ...
     0.326072577, 0.480144928, 0.050614268, 0.398333239, 0.111190517, ...
@@ -29,10 +37,10 @@ if (T > 1.1) || (CSd == 'N')  % 153 IF T>1.1 THEN 165 % 154 IF C$="N" THEN 165
     if T > 6, L = 3; end        % 165 IF T>6 THEN L=3
     if T > 10, L = 1; end       % 166 IF T>10 THEN L=1
 else
-    if  (J2a(Wp(I),1) == J2a(Wp(J),1)) || ...       % 155
-            (J2a(Wp(I),1) == J2a(Wp(J),2)) || ...   % 156
-            (J2a(Wp(I),2) == J2a(Wp(J),1)) || ...   % 157
-            (J2a(Wp(I),2) == J2a(Wp(J),2))          % 158
+    if  (g.J2a(g.Wp(I),1) == g.J2a(g.Wp(J),1)) || ... % 155
+            (g.J2a(g.Wp(I),1) == g.J2a(g.Wp(J),2)) || ... % 156
+            (g.J2a(g.Wp(I),2) == g.J2a(g.Wp(J),1)) || ... % 157
+            (g.J2a(g.Wp(I),2) == g.J2a(g.Wp(J),2))  % 158
         if Ap4 <= SRM                     % 160 IF A(P4)>SRM THEN 162
             if FVS == 1  % 161 IF FVS=1 THEN 91 ELSE 106
                 T1 = 2*log(Sa4/Ap4);   % 91 T1=2*LOG(S(P4)/A(P4))

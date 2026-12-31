@@ -1,10 +1,23 @@
-function [N,NW,CABG,Sa,Na,Cp,Wp,Xa,Ya,Za,A,ELM] = GeometryInput(G,wires)
+function g = GeometryInput(G,wires)
+% g.N               antal pulser
+% g.NW              antal trådar
+% g.A(tråd)         radie
+% g.Sa(tråd)        segmentlängd
+% g.CABG(tråd,:)    riktningscosiner
+% g.Na(tråd,1:2)    första och sista pulsen på tråden, 0 om pulser saknas
+% g.Wp(puls)        tråden som pulsen tillhör
+% g.Cp(puls,1:2)    tråd för pulsens två halvor, tecknet anger riktning
+% g.J1a(tråd)       jord: -1 ände 1, 1 ände 2, 0 ingen
+% g.J2a(tråd,1:2)   tråd som änden hör ihop med
+% g.Xa, g.Ya, g.Za  brytpunkter
 
 % 1150 REM ********** GEOMETRY INPUT **********
 % 1151 REM ----- WHEN GEOMETRY IS CHANGED, ENVIRONMENT MUST BE CHECKED
 % 1155 INPUT "NO. OF WIRES";NW
 NW = size(wires,1);
 ELM = zeros(2*NW,3);
+J1a = zeros(1,NW);
+J2a = zeros(NW,2);
 % 1161 REM ----- INITIALIZE NUMBER OF PULSES TO ZERO
 N = 0;
 Cp = zeros(0,2);        % tomma om antennen saknar pulser
@@ -15,7 +28,7 @@ for I = 1:NW
     XYZ2 = wires(I,5:7);        % 1175 INPUT X2,Y2,Z2
     A(I) = wires(I,8);          % 1180 INPUT A(I)
     % 1182 REM ----- DETERMINE CONNECTIONS
-    [ELM,I1,I2] = Connections(I,NW,G,XYZ1,XYZ2,A,S1,ELM);
+    [ELM,I1,I2,J1a,J2a] = Connections(I,NW,G,XYZ1,XYZ2,A,S1,ELM,J1a,J2a);
     % 1189 REM ----- COMPUTE DIRECTION COSINES
     XYZ3 = XYZ2 - XYZ1;
     D = sqrt(XYZ3*XYZ3');
@@ -84,4 +97,7 @@ for I = 1:NW
 end
 % 1256 1291 ********** GEOMETRY OUTPUT **********
 Cp = GeometryOutput(N,Wp,NW,Na,Xa,Ya,Za,A,Cp);
+
+g = struct('N',N,'NW',NW,'A',A,'Sa',Sa,'CABG',CABG,'Na',Na,'Wp',Wp,'Cp',Cp, ...
+    'J1a',J1a,'J2a',J2a,'Xa',Xa,'Ya',Ya,'Za',Za);
 return

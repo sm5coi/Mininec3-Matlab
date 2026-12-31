@@ -1,10 +1,10 @@
 function NearField(S)
 % S = MainProgram('MININEC_L.INP'); NearField(S)
 
-global FLG PWR NM BSd G N Cp Sa Wp Ua
-global CABG Xa Ya Za CR CI G0
+global FLG PWR NM BSd G Ua
+global CR CI G0
 
-
+g = S.geom;
 % 873 REM ********** NEAR FIELD CALCULATION **********
 % 874 REM ----- ENSURE CURRENTS HAVE BEEN CALCULATED
 % 875 IF FLG < 2 THEN GOSUB 196
@@ -142,19 +142,19 @@ for IZ = 1:NZ
                 
                 %                 967 REM ----- LOOP OVER SOURCE SEGMENTS
                 %                 968 FOR J = 1 TO N
-                for J = 1:N
+                for J = 1:g.N
                     %                     969 J1 = ABS(C%(J, 1))
-                    J1 = abs(Cp(J,1));
+                    J1 = abs(g.Cp(J,1));
                     %                     970 J2 = ABS(C%(J, 2))
-                    J2 = abs(Cp(J,2));
+                    J2 = abs(g.Cp(J,2));
                     %                     971 J3 = J2
                     J3 = J2;
                     %                     972 IF J1 > J2 THEN J3 = J1
                     if (J1 > J2), J3 = J1; end
                     %                     973 F4 = SGN(C%(J, 1))
-                    F4 = sign(Cp(J,1));
+                    F4 = sign(g.Cp(J,1));
                     %                     974 F5 = SGN(C%(J, 2))
-                    F5 = sign(Cp(J,2));
+                    F5 = sign(g.Cp(J,2));
                     %                     975 F6 = 1
                     F6 = 1;
                     %                     976 F7 = 1

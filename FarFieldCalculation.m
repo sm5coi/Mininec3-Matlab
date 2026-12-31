@@ -1,13 +1,13 @@
 function FarFieldCalculation(S)
 % S = MainProgram('MININEC_L.INP'); FarFieldCalculation(S)
 
-global FLG PWR NM BSd G N Cp Sa Wp Ua
-global CABG Xa Ya Za CR CI G0
+global FLG PWR NM BSd G Ua
+global CR CI G0
 
-
-CA = CABG(:,1);
-CB = CABG(:,2);
-CG = CABG(:,3);
+g = S.geom;
+CA = g.CABG(:,1);
+CB = g.CABG(:,2);
+CG = g.CABG(:,3);
 % "VERTICAL", "HORIZONTAL", "TOTAL"
 Rub3 = 'ZENITH        AZIMUTH       VERTICAL      HORIZONTAL    TOTAL\n';
 Rub4 = ' ANGLE         ANGLE        PATTERN (DB)  PATTERN (DB)  PATTERN (DB)\n';
@@ -171,25 +171,25 @@ for I1 = 1:NA
         %         714 FOR K = 1 TO G STEP -2 % 814
         for K = 1:-2:G
             %             715 FOR I = 1 TO N  % 813
-            for I = 1:N
+            for I = 1:g.N
                 %                 716 IF K > 0 THEN 718
                 if ~(K > 0)
                     %                 717 IF C%(I, 1) = -C%(I, 2) THEN 813
-                    if (Cp(I,1) == -Cp(I,2))
+                    if (g.Cp(I,1) == -g.Cp(I,2))
                         continue,
                     end
                 end
                 %                 718 J = 2 * W%(I) - 1 + I
-                J = 2*Wp(I) - 1 + I;
+                J = 2*g.Wp(I) - 1 + I;
                 %                 719 REM ----- FOR EACH END OF PULSE COMPUTE A CONTRIBUTION TO E-FIELD
                 %                 720 FOR F5 = 1 TO 2
                 for F5 = 1:2
                     %                     721 L = ABS(C%(I, F5))
-                    L = abs(Cp(I,F5));
+                    L = abs(g.Cp(I,F5));
                     %                     722 F3 = SGN(C%(I, F5)) * W * S(L) / 2
-                    F3 = sign(Cp(I,F5))*S.freq.W*Sa(L)/2;
+                    F3 = sign(g.Cp(I,F5))*S.freq.W*g.Sa(L)/2;
                     %                     723 IF C%(I, 1) <> -C%(I, 2) THEN 725
-                    if ~(Cp(I,1) ~= -Cp(I,2))
+                    if ~(g.Cp(I,1) ~= -g.Cp(I,2))
                         %                     724 IF F3 < 0 THEN 812
                         if (F3 < 0)
                             continue
@@ -199,7 +199,7 @@ for I1 = 1:NA
                     if (K == 1)
                         %                     727 REM ----- STANDARD CASE
                         %                     728 S2 = W * (X(J) * R1 + Y(J) * R2 + Z(J) * K * R3)
-                        S2 = S.freq.W*(Xa(J)*R1 + Ya(J)*R2 + Za(J)*K * R3);
+                        S2 = S.freq.W*(g.Xa(J)*R1 + g.Ya(J)*R2 + g.Za(J)*K * R3);
                         %                     729 S1 = COS(S2)
                         S1 = cos(S2);
                         %                     730 S2 = SIN(S2)
@@ -209,7 +209,7 @@ for I1 = 1:NA
                         %                     732 B2 = F3 * (S1 * CI(I) + S2 * CR(I))
                         B2 = F3*(S1*CI(I) + S2*CR(I));
                         %                     733 IF C%(I, 1) = -C%(I, 2) THEN 742
-                        if ~(Cp(I,1) == -Cp(I,2))
+                        if ~(g.Cp(I,1) == -g.Cp(I,2))
                             %                     734 X1 = X1 + K * B1 * CA(L)
                             X1 = X1 + K*B1*CA(L);
                             %                     735 X2 = X2 + K * B2 * CA(L)
@@ -237,7 +237,7 @@ for I1 = 1:NA
                         if (NM == 0)
                             %                     727 REM ----- STANDARD CASE
                             %                     728 S2 = W * (X(J) * R1 + Y(J) * R2 + Z(J) * K * R3)
-                            S2 = S.freq.W*(Xa(J)*R1 + Ya(J)*R2 + Za(J)*K * R3);
+                            S2 = S.freq.W*(g.Xa(J)*R1 + g.Ya(J)*R2 + g.Za(J)*K * R3);
                             %                     729 S1 = COS(S2)
                             S1 = cos(S2);
                             %                     730 S2 = SIN(S2)
@@ -247,7 +247,7 @@ for I1 = 1:NA
                             %                     732 B2 = F3 * (S1 * CI(I) + S2 * CR(I))
                             B2 = F3*(S1*CI(I) + S2*CR(I));
                             %                     733 IF C%(I, 1) = -C%(I, 2) THEN 742
-                            if ~(Cp(I,1) == -Cp(I,2))
+                            if ~(g.Cp(I,1) == -g.Cp(I,2))
                                 %                     734 X1 = X1 + K * B1 * CA(L)
                                 X1 = X1 + K*B1*CA(L);
                                 %                     735 X2 = X2 + K * B2 * CA(L)
@@ -280,14 +280,14 @@ for I1 = 1:NA
                     %                     748 IF R3 = 0 THEN 750
                     if ~(R3 == 0)
                         %                     749 T4 = -Z(J) * T3 / R3
-                        T4 = -Za(J) * T3 / R3;
+                        T4 = -g.Za(J) * T3 / R3;
                     end
                     %                     750 B9 = T4 * V2 + X(J)
-                    B9 = T4 * V2 + Xa(J);
+                    B9 = T4 * V2 + g.Xa(J);
                     %                     751 IF TB = 1 THEN 755
                     if ~(TB == 1)
                         %                     752 B9 = B9 * B9 + (Y(J) - T4 * V1) ^ 2
-                        B9 = B9 * B9 + (Ya(J) - T4 * V1) ^ 2;
+                        B9 = B9 * B9 + (g.Ya(J) - T4 * V1) ^ 2;
                         %                     753 IF B9 > 0 THEN B9 = SQR(B9) ELSE GOTO 755
                         if (B9 > 0)
                             B9 = sqrt(B9);

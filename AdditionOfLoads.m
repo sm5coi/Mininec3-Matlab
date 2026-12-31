@@ -1,6 +1,8 @@
 function AdditionOfLoads(S)
 
-global Cp ZR ZI
+global ZR ZI
+
+g = S.geom;
 
 % 342 REM ********** ADDITION OF LOADS **********
 % 343 IF NL=0 THEN 377
@@ -16,7 +18,7 @@ for I = 1:numel(S.loads)
     F2 = 1/S.freq.M;                % 369 F2=1/M
     % 370 IF C%(J,1)<>-C%(J,2) THEN 372
     % 371 IF K<0 THEN F2=2/M            (K är alltid negativ här, efter loopen 230-332)
-    if Cp(J,1) == -Cp(J,2), F2 = 2/S.freq.M; end
+    if g.Cp(J,1) == -g.Cp(J,2), F2 = 2/S.freq.M; end
     ZR(J,J) = ZR(J,J) + F2*LI;          % 372 ZR(J,J)=ZR(J,J)+F2*LI
     ZI(J,J) = ZI(J,J) - F2*LR;          % 373 ZI(J,J)=ZI(J,J)-F2*LR
 end                                     % 374 NEXT I

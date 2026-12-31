@@ -1,6 +1,4 @@
-function [ELM,I1,I2] = Connections(I,NW,G,XYZ1,XYZ2,A,S1,ELM)
-
-global J2a J1a
+function [ELM,I1,I2,J1a,J2a] = Connections(I,NW,G,XYZ1,XYZ2,A,S1,ELM,J1a,J2a)
 
 % 1298 REM ********** CONNECTIONS **********
 
