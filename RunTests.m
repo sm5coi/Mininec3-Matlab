@@ -6,7 +6,7 @@ function RunTests
 %   Mininec-Claude tests/NAMN.inp | sed -n '/SOURCE DATA/,$p' > tests/facit/NAMN.txt
 %
 % Sista kolumnen är steget där funktionen införs. 0 = ska fungera nu.
-% Övriga fall körs inte (ett par av dem fastnar i en evig loop utan kontrollerna).
+% Övriga fall körs inte.
 % De visas som "väntar" och räknas inte som fel. Ändra till 0 när steget är klart.
 
 % ----- Impedans och strömmar -----
@@ -45,13 +45,14 @@ errors = {
     'tests/err_source_decimal.inp'     'Bad line: source 5.5 1 0'                       0
     'tests/err_decimal_comma.inp'      'Bad line: frequency 299,8'                      0
     'tests/err_extra_value.inp'        'Bad line: source 5 1 0 7'                       0
-    'tests/err_zero_length.inp'        'Wire 1: zero length wire'                       4
-    'tests/err_radius.inp'             'Wire 1: radius must be greater than zero'       4
-    'tests/err_negative_z.inp'         'Wire 1: Z cannot be negative'                   4
-    'tests/err_segments_zero.inp'      segments                                         4
-    'tests/err_segments_negative.inp'  segments                                         4
-    'tests/err_segments_decimal.inp'   segments                                         4
-    'tests/err_source_twice.inp'       'Pulse 5 has more than one source'               4
+    'tests/err_zero_length.inp'        'Wire 1: zero length wire'                       0
+    'tests/err_radius.inp'             'Wire 1: radius must be greater than zero'       0
+    'tests/err_negative_z.inp'         'Wire 1: Z cannot be negative'                   0
+    'tests/err_segments_zero.inp'      segments                                         0
+    'tests/err_segments_negative.inp'  segments                                         0
+    'tests/err_segments_decimal.inp'   segments                                         0
+    'tests/err_source_twice.inp'       'Pulse 5 has more than one source'               0
+    'tests/err_no_pulses.inp'          'Source pulse must be 1-0'                       0
     'tests/err_load_pulse.inp'         'Load pulse must be 1-9'                         5
     'tests/err_load_twice.inp'         'Pulse 3 has more than one load'                 5
     'tests/err_sload_short.inp'        'Bad line: sload 3 2'                            5

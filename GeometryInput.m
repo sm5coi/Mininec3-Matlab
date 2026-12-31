@@ -10,6 +10,8 @@ g_.NW = NW;
 ELM = zeros(2*NW,3);
 % 1161 REM ----- INITIALIZE NUMBER OF PULSES TO ZERO
 N = 0;
+Cp = zeros(0,2);        % tomma om antennen saknar pulser
+Wp = zeros(1,0);
 for I = 1:NW
     S1 = wires(I,1);            % 1167 INPUT S1
     XYZ1 = wires(I,2:4);        % 1171 INPUT X1,Y1,Z1

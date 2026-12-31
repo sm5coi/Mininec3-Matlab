@@ -37,11 +37,19 @@ for n = 1:numel(lines)
         case 'source'
             v = ReadNumbers(words(2:end),3,line);
             if v(1) ~= fix(v(1)), Fail(['Bad line: ' line]); end
+            if any(inp.sources(:,1) == v(1))        % kontrolleras inte i MININEC3
+                Fail(sprintf('Pulse %d has more than one source',v(1)));
+            end
             inp.sources(end+1,:) = v;
         case {'load','sload'}
             Fail(['Loads are not implemented yet: ' line]);
         otherwise                           % trådrad
-            inp.wires(end+1,:) = ReadNumbers(words,8,line);
+            v = ReadNumbers(words,8,line);
+            if v(1) < 1 || v(1) ~= fix(v(1))        % 1168, här även negativa tal och decimaltal
+                Fail(sprintf(['Wire %d: number of segments must be ' ...
+                    'a whole number, at least 1'],size(inp.wires,1)+1));
+            end
+            inp.wires(end+1,:) = v;
     end
 end
 
@@ -49,6 +57,21 @@ if inp.frequency <= 0, Fail('Missing or invalid frequency'); end
 if abs(inp.environment) ~= 1, Fail('environment must be 1 or -1'); end
 if isempty(inp.wires), Fail('No wires'); end
 if isempty(inp.sources), Fail('No sources'); end
+
+% Samma kontroller av trådarna som i MININEC3
+for I = 1:size(inp.wires,1)
+    XYZ1 = inp.wires(I,2:4);
+    XYZ2 = inp.wires(I,5:7);
+    if inp.environment < 0 && (XYZ1(3) < 0 || XYZ2(3) < 0)      % 1172, 1176
+        Fail(sprintf('Wire %d: Z cannot be negative',I));
+    end
+    if isequal(XYZ1,XYZ2)                                       % 1177
+        Fail(sprintf('Wire %d: zero length wire',I));
+    end
+    if inp.wires(I,8) <= 0                                      % 1181
+        Fail(sprintf('Wire %d: radius must be greater than zero',I));
+    end
+end
 end
 
 
