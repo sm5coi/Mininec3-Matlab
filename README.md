@@ -124,3 +124,11 @@ jord), men inte jämfört med BASIC och inte med i `RunTests`.
 - Närfält. `NearField.m` är påbörjad men ger inget resultat.
 - Verklig jord.
 - Menyn i BASIC. Programmet kör rakt igenom, som C++-versionen.
+
+## Licens
+
+Matlab-koden har MIT-licens, se `LICENSE`.
+
+Originalprogrammet MININEC3 är skrivet av J.C. Logan och J.W. Rockway vid Naval
+Ocean Systems Center (NOSC). Deras BASIC-listning i `MININEC3.doc` omfattas inte
+av licensen här.
