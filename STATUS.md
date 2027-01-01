@@ -5,7 +5,7 @@ Klistra in texten nedan när en ny chatt startas. Uppdatera den vid varje milsto
 ---
 
 Jag har en Matlab-version av MININEC3 i sm5coi/Mininec3-Matlab, gren main.
-Miljö: Matlab R2026a på Ubuntu (på svenska), även GNU Octave 11.1.
+Miljö: Matlab R2026b på Ubuntu (på svenska), även GNU Octave 11.1.
 Du testar i Octave (sudo apt install octave). Koden ska fungera i både
 Matlab och Octave. Inget grafiskt gränssnitt.
 Facit: C++-versionen i sm5coi/Mininec-Claude, tagg v0.1, och
@@ -31,6 +31,7 @@ Klart:
   laster (load och sload), indatakontroller, impedans och strömmar.
 - RunTests: 41 testfall. Impedans och strömmar jämförs med C++.
 - Inga globala variabler. Allt finns i structen S, se MainProgram.m.
+- Taggen v0.1 är satt. Koden har MIT-licens (LICENSE).
 - Rättade fel: krasch med ensegmentstrådar, och fjärrfältet som använde
   högerledet i stället för strömmarna.
 
