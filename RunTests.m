@@ -1,6 +1,7 @@
 function RunTests
 % Kör alla testfall och jämför impedans och strömmar med facit.
-% Testar också att WriteInputFile skriver filer som InputFile läser likadant.
+% Testar också att WriteInputFile skriver filer som InputFile läser likadant,
+% och att PlotGeometry skriver ut rätt pulsnummer.
 % Fungerar i Matlab och Octave. Starta i programmets mapp:  RunTests
 %
 % Facit i tests/facit är utskriften från C++-versionen, tagg v0.1:
@@ -76,6 +77,9 @@ end
 count = count + Report('WriteInputFile: skriv och läs',WriteAndRead(cases));
 count = count + Report('WriteInputFile: felaktiga data',WriteErrors);
 
+% ----- PlotGeometry -----
+count = count + Report('PlotGeometry: pulsnummer',PlotNumbers(cases));
+
 fprintf('\n%d ok, %d fel\n',count);
 if count(2) > 0, error('MININEC:test','%d testfall är fel',count(2)); end
 end
@@ -145,6 +149,41 @@ for n = 1:numel(bad)
 end
 if ~strcmp(ReadFile(fileName),before), message = 'filen ändrades'; end
 delete(fileName);
+end
+
+
+function message = PlotNumbers(cases)
+% Varje pulsnummer ska finnas precis en gång, på rätt plats i figuren.
+message = '';
+fig = figure('Visible','off');
+try
+    ax = axes('Parent',fig);
+    for n = 1:size(cases,1)
+        inp = InputFile(cases{n});
+        g = [];
+        evalc('g = GeometryInput(inp.environment,inp.wires);');
+        if g.N > 25, continue, end          % då skrivs inte alla nummer ut
+        PlotGeometry(inp,ax)
+        h = findobj(ax,'Type','text');
+        found = [];
+        for k = 1:numel(h)
+            p = str2double(regexp(get(h(k),'String'),'\d+','match'));
+            if any(get(h(k),'String') == 'T'), continue, end    % trådens namn
+            pos = get(h(k),'Position');
+            for m = p                       % rad för puls m i brytpunkterna
+                i1 = 2*g.Wp(m) - 1 + m;
+                if max(abs(pos - [g.Xa(i1) g.Ya(i1) g.Za(i1)])) > 1e-9
+                    message = ['fel plats: ' cases{n}];
+                end
+            end
+            found = [found p];
+        end
+        if ~isequal(sort(found),1:g.N), message = ['fel nummer: ' cases{n}]; end
+    end
+catch err
+    message = err.message;
+end
+close(fig)
 end
 
 

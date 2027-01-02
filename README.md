@@ -35,6 +35,15 @@ Resultatet kan sparas i en struct för egna beräkningar:
 
 Innehållet kontrolleras först. Är något fel lämnas en befintlig fil orörd.
 
+## Rita antennen
+
+    PlotGeometry('MININEC_L.INP')
+
+Visar trådar (T1, T2, ...), pulsnummer, källor och laster. `5,10` betyder två
+pulser i samma knutpunkt. I stället för ett filnamn går det bra med structen
+från `InputFile`. Källor och laster behöver inte stämma: pekar någon på en puls
+som inte finns står det i rubriken.
+
 ## Testa
 
     RunTests
