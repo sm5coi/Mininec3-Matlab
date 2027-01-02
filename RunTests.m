@@ -1,5 +1,6 @@
 function RunTests
 % Kör alla testfall och jämför impedans och strömmar med facit.
+% Testar också att WriteInputFile skriver filer som InputFile läser likadant.
 % Fungerar i Matlab och Octave. Starta i programmets mapp:  RunTests
 %
 % Facit i tests/facit är utskriften från C++-versionen, tagg v0.1:
@@ -71,6 +72,10 @@ for n = 1:size(errors,1)
     count = count + Report(errors{n,1},message);
 end
 
+% ----- WriteInputFile -----
+count = count + Report('WriteInputFile: skriv och läs',WriteAndRead(cases));
+count = count + Report('WriteInputFile: felaktiga data',WriteErrors);
+
 fprintf('\n%d ok, %d fel\n',count);
 if count(2) > 0, error('MININEC:test','%d testfall är fel',count(2)); end
 end
@@ -85,6 +90,61 @@ try
 catch err
     message = err.message;
 end
+end
+
+
+function message = WriteAndRead(cases)
+% Det som skrivs ska läsas tillbaka exakt lika, i sista siffran.
+message = '';
+fileName = tempname;
+try
+    for n = 1:size(cases,1)
+        inp = InputFile(cases{n});
+        if n == 1                           % tal som inte går jämnt ut
+            inp.frequency = 299.8/3;
+            inp.wires(1,2:8) = [0.1+0.2 -1/3 1e-7/3 pi 1e5/7 -0.25 2^-20];
+        end
+        WriteInputFile(fileName,inp);
+        if ~isequal(InputFile(fileName),inp)
+            message = ['olika efter läsning: ' cases{n}];
+            break
+        end
+    end
+catch err
+    message = err.message;
+end
+if exist(fileName,'file'), delete(fileName); end
+end
+
+
+function message = WriteErrors
+% Felaktiga data ska stoppas, och filen som redan finns ska vara orörd.
+fileName = tempname;
+inp = InputFile('MININEC_DIPOLE.INP');
+WriteInputFile(fileName,inp);
+before = ReadFile(fileName);
+
+bad = {inp inp inp};
+bad{1}.wires(1,8) = 0;
+bad{2}.sources(1,2) = NaN;                  % tom ruta i en editor
+bad{3}.sources = zeros(0,3);
+expected = {
+    'Wire 1: radius must be greater than zero'
+    'Bad line: source 5 NaN 0'
+    'No sources'
+    };
+message = '';
+for n = 1:numel(bad)
+    got = 'stoppades inte';
+    try
+        WriteInputFile(fileName,bad{n});
+    catch err
+        got = err.message;
+    end
+    if ~strcmp(got,expected{n}), message = got; end
+end
+if ~strcmp(ReadFile(fileName),before), message = 'filen ändrades'; end
+delete(fileName);
 end
 
 

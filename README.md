@@ -25,6 +25,16 @@ Resultatet kan sparas i en struct för egna beräkningar:
     S = MainProgram('MININEC_L.INP');
     abs(S.CurrX)                % strömmen i varje puls (ampere)
 
+## Skriva en indatafil
+
+`WriteInputFile` skriver samma struct som `InputFile` läser:
+
+    inp = InputFile('MININEC_L.INP');
+    inp.frequency = 300;
+    WriteInputFile('NY.INP',inp)
+
+Innehållet kontrolleras först. Är något fel lämnas en befintlig fil orörd.
+
 ## Testa
 
     RunTests
