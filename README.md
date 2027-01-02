@@ -204,9 +204,28 @@ zenitvinkeln. Värdet -999 betyder att fältet är noll. Utan vinklar går
 diagrammets snitt genom den största strålningen. I editorn finns samma diagram
 på knappen `Strålningsdiagram`.
 
+## Närfält
+
+    S = MainProgram('MININEC_L.INP');
+    NearFieldCalculation(S,'E',0.5,0,0:0.1:1)       % tabell, elektriskt fält
+    NearFieldCalculation(S,'H',0.5,0,0:0.1:1,100)   % magnetiskt fält vid 100 W
+    E = NearField(S,'E',0.5,0,0:0.1:1);             % V/m, kolumner x, y, z
+    H = NearField(S,'H',0.5,0,0:0.1:1);             % A/m
+    PeakField(E)                                    % största värdet i varje punkt
+
+Punkterna anges som x, y och z i meter. I tabellen räknas alla kombinationer. I
+`NearField` hör x(1), y(1) och z(1) ihop, och så vidare. Fälten är komplexa
+toppvärden. Utan effekt som sista värde används effekten från källorna, `S.PWR`.
+
+Resultatet är noggrant på mer än en segmentlängds avstånd från trådarna.
+Verklig jord (`medium`) påverkar inte närfältet, som i MININEC3.
+
+I BASIC måste strömmarna räknas med `C` innan man väljer `N`. Annars räknas de
+utan den exakta kärnan, eftersom rad 154 bara ser kommandot, och blir fel.
+
 ## Finns inte ännu
 
-- Närfält. `NearField.m` är påbörjad men ger inget resultat.
+- Närfältet i editorn och som diagram.
 - Menyn i BASIC. Programmet kör rakt igenom, som C++-versionen.
 
 ## Licens

@@ -11,6 +11,11 @@ function RunTests
 %   farfield D 0 15 7 0 30 4
 %   farfield V 0 0 0 15 7 0 30 4
 % Därifrån kommer också tests/facit för filerna med verklig jord.
+%
+% Närfältet jämförs med tests/facit_narfalt. Det är utskriften från
+% MININEC4.BAS, körd i pcbasic utan ändringar, från raden NEAR FIELDS. Först
+% kommandot C, sedan N för E och för H. MININEC_L_100W har effekten 100 W.
+%
 % Fungerar i Matlab och Octave. Starta i programmets mapp:  RunTests
 %
 % Facit i tests/facit är utskriften från C++-versionen, tagg v0.1:
@@ -114,6 +119,11 @@ count = count + Report('InputEditor: beräkna och svep',EditorCompute);
 
 % ----- Fjärrfält -----
 count = count + Report('FarField: dBi, belopp och fas',CheckFarField(cases));
+
+% ----- Närfält -----
+count = count + Report('NearField: E, H och toppvärde',CheckNearField(cases));
+count = count + Report('NearField: effekt och utskrift',CheckNearFieldPrint);
+count = count + Report('NearField: felaktiga data',NearFieldErrors);
 
 fprintf('\n%d ok, %d fel\n',count);
 if count(2) > 0, error('MININEC:test','%d testfall är fel',count(2)); end
@@ -395,6 +405,93 @@ try
 catch err
     message = err.message;
 end
+end
+
+
+function message = CheckNearField(cases)
+% Alla punkter i facit. Avvikelsen räknas mot det största värdet.
+message = '';
+checked = 0;
+try
+    for n = 1:size(cases,1)
+        [~,name] = fileparts(cases{n});
+        fileName = ['tests/facit_narfalt/' name '.txt'];
+        if ~exist(fileName,'file'), continue, end
+        [R,F0,PK0] = ReadNearField(ReadFile(fileName));
+        S = [];
+        evalc('S = MainProgram(cases{n});');
+        half = size(R,1)/2;                 % först E, sedan H
+        kind = 'EH';
+        for m = 1:2
+            k = (1:half) + (m-1)*half;
+            F = NearField(S,kind(m),R(k,1),R(k,2),R(k,3));
+            limit = 1e-4*max(PK0(k));       % BASIC räknar med enkel precision
+            if any(any(abs(F-F0(k,:)) > limit)) || any(abs(PeakField(F)-PK0(k)) > limit)
+                message = ['fel ' kind(m) ': ' cases{n}];
+            end
+        end
+        checked = checked + 1;
+    end
+catch err
+    message = err.message;
+end
+if isempty(message) && checked ~= 15, message = 'facit saknas'; end
+end
+
+
+function message = CheckNearFieldPrint
+% Utskriften ska ha samma punkter i samma ordning som BASIC, här vid 100 W.
+message = '';
+try
+    [R0,F0,PK0] = ReadNearField(ReadFile('tests/facit_narfalt/MININEC_L_100W.txt'));
+    S = [];
+    evalc('S = MainProgram(''MININEC_L.INP'');');
+    txt = [evalc('NearFieldCalculation(S,''E'',[0.05 0.3],[-0.04 0.3],[0 0.3],100)') ...
+        evalc('NearFieldCalculation(S,''H'',[0.05 0.3],[-0.04 0.3],[0 0.3],100)')];
+    [R,F,PK] = ReadNearField(txt);
+    k = PK0*ones(1,3);
+    if ~isequal(size(R),size(R0)) || any(any(abs(R-R0) > 1e-6))
+        message = 'fel punkter';
+    elseif any(any(abs(F-F0) > 3e-4*k)) || any(abs(PK-PK0) > 3e-4*PK0)
+        message = 'fel värden';
+    end
+catch err
+    message = err.message;
+end
+end
+
+
+function message = NearFieldErrors
+message = '';
+S = [];
+evalc('S = MainProgram(''MININEC_L.INP'');');
+S0 = S;
+S0.PWR = 0;
+expected = {
+    S   'E'  -0.1  'Near field: Z cannot be negative'
+    S   'X'   0.1  'Near field must be E or H'
+    S0  'E'   0.1  'Near field needs a total power greater than zero'
+    };
+for n = 1:size(expected,1)
+    got = 'stoppades inte';
+    try
+        NearField(expected{n,1},expected{n,2},1,0,expected{n,3});
+    catch err
+        got = err.message;
+    end
+    if ~strcmp(got,expected{n,4}), message = got; end
+end
+end
+
+
+function [R,F,PK] = ReadNearField(txt)
+% R = punkterna, F = fältet (komplext) och PK = toppvärdet, en rad per punkt
+t = regexp(txt,'FIELD POINT: X = +(\S+) +Y = +(\S+) +Z = +(\S+)','tokens');
+R = str2double(vertcat(t{:}));
+v = ReadRows(txt,'^ +[XYZ] +([-\d.]\S*) +(\S+) +(\S+) +(\S+) *$');
+F = reshape(complex(v(:,1),v(:,2)),3,[]).';
+t = regexp(txt,'PEAK FIELD = +(\S+)','tokens');
+PK = str2double(vertcat(t{:}));
 end
 
 

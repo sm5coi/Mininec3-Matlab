@@ -29,7 +29,7 @@ Kommandon (fungerar oavsett språk på datorn):
 Klart:
 - Samma funktioner och indatafiler som C++ v0.1: geometri, flera källor,
   laster (load och sload), indatakontroller, impedans och strömmar.
-- RunTests: 64 testfall. Impedans och strömmar jämförs med C++.
+- RunTests: 67 testfall. Impedans och strömmar jämförs med C++.
 - WriteInputFile.m skriver indatafiler, utan avrundning.
 - PlotGeometry.m ritar antennen med pulsnummer. Tar filnamn eller struct, och
   en axel om den ska ritas i editorn.
@@ -44,19 +44,22 @@ Klart:
 - Hela fjärrfältet (FarField.m, FarFieldGain.m), även verklig jord med flera
   medier och radialer (medium, boundary, radials i indatafilen). Jämfört med
   C++, gren objektorientering, i dBi, belopp och fas.
+- Närfältet, E och H (NearField.m, NearFieldCalculation.m, PeakField.m).
+  Jämfört med MININEC4.BAS, eftersom C++ saknar närfält.
 
 Nästa steg, förslag:
-- Närfält (BASIC rad 873-).
+- Rita närfältet (PlotNearField.m) och en knapp i editorn.
 
 Bra att veta:
 - Manualen MININEC(3) finns som PDF, be om den vid behov. Ekv. 48 och 54 är
   feltryckta. BASIC är rätt.
 - Verklig jord påverkar bara fjärrfältet, och pulser i jorden räknas även där
   med perfekt spegelbild (rad 717 och 741-743). Det är som i BASIC.
-- NearField(S) startar, men slingan över K är tom så inget räknas ut.
-- S.CSd ska vara 'N' när närfältet räknas (BASIC rad 154), annars 'C'.
+- NearField sätter S.CSd till 'N' i sin egen kopia av S (BASIC rad 154). När
+  strömmarna räknas ska den vara 'C'.
+- Kör C före N i BASIC. Annars fylls matrisen med C$="N" och strömmarna blir fel.
 - C6 och C8 i EllipticIntegral skiljer sig i sista siffrorna från
   manualen, men är som i BASIC. Låt dem vara.
 
 Tips för BASIC-körning: välj utdata till fil (D, OUT.TXT) och
-avsluta indatan med Q och SYSTEM. Håll fallen under 20 pulser.
+avsluta indatan med Q och SYSTEM. Utan terminal: pcbasic -n. Håll fallen under 20 pulser.

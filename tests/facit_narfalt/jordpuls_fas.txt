@@ -1,0 +1,155 @@
+********************    NEAR FIELDS     ********************
+
+X-COORDINATE (M): INITIAL,INCREMENT,NUMBER :  .05 , .25 , 2
+Y-COORDINATE (M): INITIAL,INCREMENT,NUMBER : -.04 , .34 , 2
+Z-COORDINATE (M): INITIAL,INCREMENT,NUMBER :  0 , .3 , 2
+
+********************NEAR ELECTRIC FIELDS********************
+         FIELD POINT: X =  .05  Y = -.04  Z =  0
+  VECTOR      REAL          IMAGINARY     MAGNITUDE     PHASE
+ COMPONENT     V/M           V/M           V/M           DEG
+   X           0             0             0             0
+   Y           0             0             0             0
+   Z          -13.08493     -1.666098      13.19057     -172.7436
+   MAXIMUM OR PEAK FIELD =  13.19057  V/M
+
+********************NEAR ELECTRIC FIELDS********************
+         FIELD POINT: X =  .3  Y = -.04  Z =  0
+  VECTOR      REAL          IMAGINARY     MAGNITUDE     PHASE
+ COMPONENT     V/M           V/M           V/M           DEG
+   X           0             0             0             0
+   Y           0             0             0             0
+   Z          -4.443398      5.480619      7.055562      129.0333
+   MAXIMUM OR PEAK FIELD =  7.055561  V/M
+
+********************NEAR ELECTRIC FIELDS********************
+         FIELD POINT: X =  .05  Y =  .3  Z =  0
+  VECTOR      REAL          IMAGINARY     MAGNITUDE     PHASE
+ COMPONENT     V/M           V/M           V/M           DEG
+   X           0             0             0             0
+   Y           0             0             0             0
+   Z          -4.390158      5.496882      7.034855      128.6131
+   MAXIMUM OR PEAK FIELD =  7.034854  V/M
+
+********************NEAR ELECTRIC FIELDS********************
+         FIELD POINT: X =  .3  Y =  .3  Z =  0
+  VECTOR      REAL          IMAGINARY     MAGNITUDE     PHASE
+ COMPONENT     V/M           V/M           V/M           DEG
+   X           0             0             0             0
+   Y           0             0             0             0
+   Z          -.2671463      5.617482      5.623831      92.72272
+   MAXIMUM OR PEAK FIELD =  5.62383  V/M
+
+********************NEAR ELECTRIC FIELDS********************
+         FIELD POINT: X =  .05  Y = -.04  Z =  .3
+  VECTOR      REAL          IMAGINARY     MAGNITUDE     PHASE
+ COMPONENT     V/M           V/M           V/M           DEG
+   X          -.717264      -7.216526      7.252083     -95.67609
+   Y           .573763       5.773356      5.801796      84.32451
+   Z          -7.799896     -12.93717      15.10658     -121.086
+   MAXIMUM OR PEAK FIELD =  17.39196  V/M
+
+********************NEAR ELECTRIC FIELDS********************
+         FIELD POINT: X =  .3  Y = -.04  Z =  .3
+  VECTOR      REAL          IMAGINARY     MAGNITUDE     PHASE
+ COMPONENT     V/M           V/M           V/M           DEG
+   X          -2.159992     -3.016534      3.710127     -125.6046
+   Y           .2880175      .4021492      .4946494      54.38993
+   Z          -2.633909      3.149089      4.105392      129.9092
+   MAXIMUM OR PEAK FIELD =  4.419329  V/M
+
+********************NEAR ELECTRIC FIELDS********************
+         FIELD POINT: X =  .05  Y =  .3  Z =  .3
+  VECTOR      REAL          IMAGINARY     MAGNITUDE     PHASE
+ COMPONENT     V/M           V/M           V/M           DEG
+   X          -.3589053     -.4959841      .6122198     -125.8904
+   Y          -2.153412     -2.976056      3.67343      -125.8887
+   Z          -2.594148      3.171104      4.097011      129.2852
+   MAXIMUM OR PEAK FIELD =  4.4153  V/M
+
+********************NEAR ELECTRIC FIELDS********************
+         FIELD POINT: X =  .3  Y =  .3  Z =  .3
+  VECTOR      REAL          IMAGINARY     MAGNITUDE     PHASE
+ COMPONENT     V/M           V/M           V/M           DEG
+   X          -1.591639     -.860588       1.809399     -151.6002
+   Y          -1.591639     -.860588       1.809399     -151.6002
+   Z           .4563647      3.609913      3.638646      82.7949
+   MAXIMUM OR PEAK FIELD =  4.032864  V/M
+
+********************    NEAR FIELDS     ********************
+
+X-COORDINATE (M): INITIAL,INCREMENT,NUMBER :  .05 , .25 , 2
+Y-COORDINATE (M): INITIAL,INCREMENT,NUMBER : -.04 , .34 , 2
+Z-COORDINATE (M): INITIAL,INCREMENT,NUMBER :  0 , .3 , 2
+
+********************NEAR MAGNETIC FIELDS********************
+         FIELD POINT: X =  .05  Y = -.04  Z =  0
+  VECTOR      REAL          IMAGINARY     MAGNITUDE     PHASE
+ COMPONENT     AMPS/M        AMPS/M        AMPS/M        DEG
+   X           6.937385E-02 -1.657151E-03  6.939364E-02 -1.368379
+   Y           .0867185     -2.070401E-03  .0867432     -1.367675
+   Z           0             0             0             0
+   MAXIMUM OR PEAK FIELD =  .1110849  AMPS/M
+
+********************NEAR MAGNETIC FIELDS********************
+         FIELD POINT: X =  .3  Y = -.04  Z =  0
+  VECTOR      REAL          IMAGINARY     MAGNITUDE     PHASE
+ COMPONENT     AMPS/M        AMPS/M        AMPS/M        DEG
+   X           1.989767E-03 -2.498177E-03  3.193753E-03 -51.46311
+   Y           1.492503E-02 -1.873203E-02  2.395089E-02 -51.45338
+   Z           0             0             0             0
+   MAXIMUM OR PEAK FIELD =  2.416289E-02  AMPS/M
+
+********************NEAR MAGNETIC FIELDS********************
+         FIELD POINT: X =  .05  Y =  .3  Z =  0
+  VECTOR      REAL          IMAGINARY     MAGNITUDE     PHASE
+ COMPONENT     AMPS/M        AMPS/M        AMPS/M        DEG
+   X          -1.464652E-02  1.865792E-02  .02372        128.132
+   Y           2.440814E-03 -3.109752E-03  3.953243E-03 -51.87197
+   Z           0             0             0             0
+   MAXIMUM OR PEAK FIELD =  2.404717E-02  AMPS/M
+
+********************NEAR MAGNETIC FIELDS********************
+         FIELD POINT: X =  .3  Y =  .3  Z =  0
+  VECTOR      REAL          IMAGINARY     MAGNITUDE     PHASE
+ COMPONENT     AMPS/M        AMPS/M        AMPS/M        DEG
+   X          -5.344979E-04  1.221615E-02  1.222784E-02  92.50529
+   Y           5.344979E-04 -1.221615E-02  1.222784E-02 -87.49471
+   Z           0             0             0             0
+   MAXIMUM OR PEAK FIELD =  1.729277E-02  AMPS/M
+
+********************NEAR MAGNETIC FIELDS********************
+         FIELD POINT: X =  .05  Y = -.04  Z =  .3
+  VECTOR      REAL          IMAGINARY     MAGNITUDE     PHASE
+ COMPONENT     AMPS/M        AMPS/M        AMPS/M        DEG
+   X           5.861004E-03 -2.715475E-03  6.459501E-03 -24.85886
+   Y           7.32613E-03  -3.394047E-03  8.07414E-03  -24.85733
+   Z           0             0             0             0
+   MAXIMUM OR PEAK FIELD =  1.034006E-02  AMPS/M
+
+********************NEAR MAGNETIC FIELDS********************
+         FIELD POINT: X =  .3  Y = -.04  Z =  .3
+  VECTOR      REAL          IMAGINARY     MAGNITUDE     PHASE
+ COMPONENT     AMPS/M        AMPS/M        AMPS/M        DEG
+   X           3.560355E-04 -1.686351E-03  1.723526E-03 -78.07834
+   Y           2.671304E-03 -1.264556E-02  1.292463E-02 -78.07195
+   Z           0             0             0             0
+   MAXIMUM OR PEAK FIELD =  1.303904E-02  AMPS/M
+
+********************NEAR MAGNETIC FIELDS********************
+         FIELD POINT: X =  .05  Y =  .3  Z =  .3
+  VECTOR      REAL          IMAGINARY     MAGNITUDE     PHASE
+ COMPONENT     AMPS/M        AMPS/M        AMPS/M        DEG
+   X          -2.568139E-03  1.258619E-02  1.284553E-02  101.5326
+   Y           4.279244E-04 -.0020976      2.140805E-03 -78.46951
+   Z           0             0             0             0
+   MAXIMUM OR PEAK FIELD =  .0130227  AMPS/M
+
+********************NEAR MAGNETIC FIELDS********************
+         FIELD POINT: X =  .3  Y =  .3  Z =  .3
+  VECTOR      REAL          IMAGINARY     MAGNITUDE     PHASE
+ COMPONENT     AMPS/M        AMPS/M        AMPS/M        DEG
+   X           3.055946E-03  7.610388E-03  8.201025E-03  68.1221
+   Y          -3.055946E-03 -7.610388E-03  8.201025E-03 -111.8779
+   Z           0             0             0             0
+   MAXIMUM OR PEAK FIELD =  .011598  AMPS/M
