@@ -45,6 +45,17 @@ Figuren ritas om efter varje ändring och fel visas i rött längst ner.
 `+` lägger till en rad: en ny tråd börjar där den förra slutar. `-` tar bort
 den markerade raden. Decimalkomma ändras till punkt.
 
+`Beräkna` visar impedans, SWR och effekt för varje källa. `Frekvenssvep` ritar
+R, X och SWR i en ny figur. Samma knapp avbryter ett svep som pågår.
+
+## Frekvenssvep
+
+    FrequencySweep('MININEC_L.INP',280:1:320)           % ritar R, X och SWR
+    r = FrequencySweep('MININEC_L.INP',280:1:320);      % r.f, r.pulse, r.Z
+
+Laster R + jX är lika för alla frekvenser. Använd `sload` för laster som ska
+följa med frekvensen.
+
 ## Rita antennen
 
     PlotGeometry('MININEC_L.INP')

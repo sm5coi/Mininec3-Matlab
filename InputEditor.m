@@ -11,6 +11,9 @@ function fig = InputEditor(fileName,visible)
 % S-parameterlaster: täljarens och nämnarens koefficienter för S^0, S^1, ...
 % med mellanslag emellan. Har den ena färre tal fylls den på med nollor.
 %
+% Beräkna visar impedans, SWR och effekt för källorna. Frekvenssvep ritar
+% R, X och SWR i en ny figur. Samma knapp avbryter svepet.
+%
 % visible = 'off' används av RunTests.
 
 if nargin < 1, fileName = ''; end
@@ -37,11 +40,25 @@ Button(f,[0.01 0.945 0.09 0.04],'Öppna...','open',@OpenFile);
 Button(f,[0.11 0.945 0.09 0.04],'Spara','save',@SaveFile);
 Button(f,[0.21 0.945 0.09 0.04],'Spara som...','saveas',@SaveFileAs);
 Label(f,[0.01 0.89 0.12 0.03],'Frekvens (MHz)');
-H.frequency = uicontrol(f,'Style','edit','Units','normalized', ...
-    'Position',[0.13 0.887 0.09 0.037],'Tag','frequency','Callback',@Changed);
+H.frequency = Edit(f,[0.13 0.887 0.09 0.037],'frequency',@Changed);
 H.environment = uicontrol(f,'Style','popupmenu','Units','normalized', ...
     'Position',[0.25 0.887 0.22 0.037],'Tag','environment', ...
     'String',{'Fri rymd','Perfekt ledande jord'},'Callback',@Changed);
+
+% ----- Beräkna och svep -----
+Button(f,[0.56 0.945 0.09 0.04],'Beräkna','compute',@Compute);
+H.sweep = Button(f,[0.66 0.945 0.12 0.04],'Frekvenssvep','sweep',@Sweep);
+Label(f,[0.80 0.945 0.08 0.03],'Z0 (ohm)');
+H.Z0 = Edit(f,[0.88 0.945 0.06 0.037],'Z0',@Dependent);
+set(H.Z0,'String','50')
+Label(f,[0.56 0.89 0.08 0.03],'Svep (MHz)');
+H.from = Edit(f,[0.64 0.887 0.07 0.037],'from','');
+Label(f,[0.717 0.89 0.02 0.03],'-');
+H.to = Edit(f,[0.735 0.887 0.07 0.037],'to','');
+H.points = Edit(f,[0.83 0.887 0.05 0.037],'points','');
+set(H.points,'String','41')
+Label(f,[0.887 0.89 0.08 0.03],'punkter');
+H.stop = true;                              % false medan ett svep pågår
 
 % ----- Tabeller -----
 H = Table(f,H,'wires',[0.55 0.29],'Trådar (meter)', ...
@@ -53,9 +70,16 @@ H = Table(f,H,'loads',[0.21 0.12],'Laster R + jX (ohm)', ...
 H = Table(f,H,'sloads',[0.05 0.11],'S-parameterlaster (ohm, µH, µF)', ...
     {'Puls','Täljare','Nämnare'},[60 200 200]);
 
+Label(f,[0.56 0.165 0.3 0.03],'Resultat');
+H.result = uitable(f,'Units','normalized','Position',[0.56 0.05 0.43 0.11], ...
+    'Tag','result','Data',cell(0,5), ...
+    'ColumnName',{'Puls','R (ohm)','X (ohm)','SWR','Effekt (W)'}, ...
+    'ColumnFormat',repmat({'char'},1,5),'ColumnEditable',false(1,5), ...
+    'ColumnWidth',{50 85 85 85 110});
+
 H.status = Label(f,[0.01 0.005 0.98 0.03],'');
 H.textColor = get(H.status,'ForegroundColor');
-H.ax = axes('Parent',f,'Position',[0.56 0.1 0.38 0.76]);
+H.ax = axes('Parent',f,'Position',[0.58 0.27 0.36 0.56]);
 H.drawn = false;
 H.changed = false;
 H.fileName = fileName;
@@ -68,9 +92,15 @@ end
 
 % ==================== Delar i fönstret ====================
 
-function Button(f,pos,txt,tag,callback)
-uicontrol(f,'Style','pushbutton','Units','normalized','Position',pos, ...
+function h = Button(f,pos,txt,tag,callback)
+h = uicontrol(f,'Style','pushbutton','Units','normalized','Position',pos, ...
     'String',txt,'Tag',tag,'Callback',callback);
+end
+
+
+function h = Edit(f,pos,tag,callback)
+h = uicontrol(f,'Style','edit','Units','normalized','Position',pos, ...
+    'Tag',tag,'Callback',callback);
 end
 
 
@@ -121,6 +151,7 @@ set(H.loads,'Data',loads)
 set(H.sloads,'Data',sloads)
 H.drawn = false;                            % ny antenn, börja med vanlig vy
 H.selected = struct('wires',[],'sources',[],'loads',[],'sloads',[]);
+SweepRange(H,inp.frequency)
 guidata(f,H);
 Update(f);
 end
@@ -201,6 +232,7 @@ if H.changed, star = ' *'; end
 name = H.fileName;
 if isempty(name), name = 'ny fil'; end
 set(f,'Name',['MININEC: ' name star])
+set(H.result,'Data',cell(0,5))             % gäller inte längre
 
 try
     inp = ReadInput(f);
@@ -251,6 +283,7 @@ if strcmp(get(src,'Type'),'uitable')
     end
 elseif src == H.frequency
     set(src,'String',strrep(get(src,'String'),',','.'))
+    SweepRange(H,str2double(get(src,'String')))
 end
 H.changed = true;
 guidata(f,H);
@@ -320,6 +353,118 @@ H.selected.(name) = [];
 guidata(f,H);
 set(H.(name),'Data',c)
 Changed(H.(name),[])
+end
+
+
+% ==================== Beräkna ====================
+
+function SweepRange(H,F)
+% Föreslå ett svep från 5 % under till 5 % över frekvensen
+if ~(F > 0), return, end
+set(H.from,'String',sprintf('%.4g',0.95*F))
+set(H.to,'String',sprintf('%.4g',1.05*F))
+end
+
+
+function Dependent(src,~)
+% Z0 har ändrats. Resultatet gäller inte längre, men filen är oförändrad.
+Update(ancestor(src,'figure'));
+end
+
+
+function v = ReadField(h,place)
+txt = strrep(get(h,'String'),',','.');
+set(h,'String',txt)
+v = ReadNumber(txt,place);
+if v <= 0, error('MININEC:input','%s: måste vara större än noll',place); end
+end
+
+
+function Compute(src,~)
+f = ancestor(src,'figure');
+H = guidata(f);
+try
+    Z0 = ReadField(H.Z0,'Z0');
+    inp = ReadInput(f);
+    Check(inp)
+    Status(f,'Beräknar ...',false)
+    drawnow
+    r = FrequencySweep(inp,inp.frequency);
+    c = cell(numel(r.pulse),5);
+    for I = 1:numel(r.pulse)
+        Z = r.Z(I);
+        P = inp.sources(I,2)^2*real(1/Z)/2;             % volt är toppvärde
+        c(I,:) = {sprintf('%d',r.pulse(I)), sprintf('%.2f',real(Z)), ...
+            sprintf('%.2f',imag(Z)), sprintf('%.2f',SWR(Z,Z0)), sprintf('%.4g',P)};
+    end
+    set(H.result,'Data',c)
+    Status(f,'',false)
+catch err
+    set(H.result,'Data',cell(0,5))
+    Status(f,err.message,true)
+end
+end
+
+
+function Sweep(src,~)
+% Startar ett svep, eller avbryter det som pågår
+f = ancestor(src,'figure');
+H = guidata(f);
+if ~H.stop
+    H.stop = true;
+    guidata(f,H);
+    return
+end
+try
+    Z0 = ReadField(H.Z0,'Z0');
+    from = ReadField(H.from,'Svep från');
+    to = ReadField(H.to,'Svep till');
+    points = ReadField(H.points,'Punkter');
+    if to <= from, error('MININEC:input','Svep: till måste vara större än från'); end
+    if points < 2 || points ~= fix(points)
+        error('MININEC:input','Punkter: skriv ett heltal, minst 2');
+    end
+    inp = ReadInput(f);
+    Check(inp)
+catch err
+    Status(f,err.message,true)
+    return
+end
+
+H.stop = false;
+guidata(f,H);
+set(H.sweep,'String','Avbryt')
+name = H.fileName;
+txt = '';
+r = [];
+try
+    r = FrequencySweep(inp,linspace(from,to,points),@(n,count) Progress(f,n,count));
+    if isempty(r), txt = 'Svepet avbröts'; end
+catch err
+    txt = err.message;
+end
+if ~ishghandle(f), return, end              % fönstret stängdes under svepet
+H = guidata(f);
+H.stop = true;
+guidata(f,H);
+set(H.sweep,'String','Frekvenssvep')
+Status(f,txt,~isempty(txt))
+if ~isempty(r)
+    PlotSweep(r,Z0,figure('Visible',get(f,'Visible'),'NumberTitle','off', ...
+        'Name',['Frekvenssvep: ' name]))
+end
+end
+
+
+function go = Progress(f,n,count)
+% drawnow släpper fram klick, till exempel på Avbryt
+Status(f,sprintf('Beräknar %d av %d',n,count),false)
+drawnow
+go = ishghandle(f);
+if go
+    H = guidata(f);
+    go = ~H.stop;
+end
 end
 
 

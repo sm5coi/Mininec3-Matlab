@@ -1,7 +1,8 @@
 function RunTests
 % Kör alla testfall och jämför impedans och strömmar med facit.
 % Testar också att WriteInputFile skriver filer som InputFile läser likadant,
-% att PlotGeometry skriver ut rätt pulsnummer och att InputEditor fungerar.
+% att PlotGeometry skriver ut rätt pulsnummer och att InputEditor och
+% FrequencySweep fungerar.
 % Fungerar i Matlab och Octave. Starta i programmets mapp:  RunTests
 %
 % Facit i tests/facit är utskriften från C++-versionen, tagg v0.1:
@@ -83,6 +84,11 @@ count = count + Report('PlotGeometry: pulsnummer',PlotNumbers(cases));
 % ----- InputEditor -----
 count = count + Report('InputEditor: öppna och spara',EditorFiles(cases));
 count = count + Report('InputEditor: ändra',EditorChanges);
+
+% ----- Frekvenssvep -----
+count = count + Report('SWR',CheckSWR);
+count = count + Report('FrequencySweep: impedans',SweepImpedance(cases));
+count = count + Report('InputEditor: beräkna och svep',EditorCompute);
 
 fprintf('\n%d ok, %d fel\n',count);
 if count(2) > 0, error('MININEC:test','%d testfall är fel',count(2)); end
@@ -263,6 +269,62 @@ catch err
 end
 delete(fig)
 delete(fileName)
+end
+
+
+function message = CheckSWR
+message = '';
+s = SWR([50 100 25 50+50i 0 -10],50);
+if any(abs(s(1:4) - [1 2 2 2.618034]) > 1e-6) || ~all(isinf(s(5:6)))
+    message = 'fel värde';
+end
+end
+
+
+function message = SweepImpedance(cases)
+% Sista frekvensen i svepet är filens, så där gäller facit.
+message = '';
+try
+    for n = 1:size(cases,1)
+        [~,name] = fileparts(cases{n});
+        Z0 = ReadResult(ReadFile(['tests/facit/' name '.txt']));
+        inp = InputFile(cases{n});
+        F = inp.frequency;
+        inp.frequency = 1;                  % ska inte användas
+        r = FrequencySweep(inp,[0.9*F F]);
+        if ~all(abs(r.Z(2,:)-Z0) <= 1e-4*abs(Z0)) || any(r.Z(1,:) == r.Z(2,:))
+            message = ['fel impedans: ' cases{n}];
+        end
+    end
+catch err
+    message = err.message;
+end
+end
+
+
+function message = EditorCompute
+message = '';
+before = findobj(0,'Type','figure');
+fig = InputEditor('tests/tva_kallor.inp','off');
+try
+    Press(fig,'compute')
+    c = get(findobj(fig,'Tag','result'),'Data');
+    Z0 = ReadResult(ReadFile('tests/facit/tva_kallor.txt'));
+    if size(c,1) ~= 2 || any(abs(str2double(c(:,2)) - real(Z0(:))) > 0.02) || ...
+            any(abs(str2double(c(:,3)) - imag(Z0(:))) > 0.02)
+        message = 'fel resultat';
+    end
+    set(findobj(fig,'Tag','points'),'String','3')
+    Press(fig,'sweep')
+    new = setdiff(findobj(0,'Type','figure'),[before; fig]);
+    if numel(new) ~= 1, message = 'svepet ritades inte'; end
+    delete(new)
+    SetCell(fig,'sources',1,2,'2')          % gammalt resultat ska bort
+    if ~isempty(get(findobj(fig,'Tag','result'),'Data')), message = 'gammalt resultat'; end
+catch err
+    message = err.message;
+end
+delete(fig)
 end
 
 

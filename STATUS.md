@@ -29,7 +29,7 @@ Kommandon (fungerar oavsett språk på datorn):
 Klart:
 - Samma funktioner och indatafiler som C++ v0.1: geometri, flera källor,
   laster (load och sload), indatakontroller, impedans och strömmar.
-- RunTests: 46 testfall. Impedans och strömmar jämförs med C++.
+- RunTests: 49 testfall. Impedans och strömmar jämförs med C++.
 - WriteInputFile.m skriver indatafiler, utan avrundning.
 - PlotGeometry.m ritar antennen med pulsnummer. Tar filnamn eller struct, och
   en axel om den ska ritas i editorn.
@@ -44,7 +44,7 @@ den fungerar i både Matlab och Octave. Filformatet ändras inte.
 1. WriteInputFile.m (klar)
 2. PlotGeometry.m med pulsnummer (klar)
 3. Editorn, InputEditor.m (klar)
-4. Beräkna-knapp och frekvenssvep (FrequencySweep.m)
+4. Beräkna-knapp och frekvenssvep, FrequencySweep.m (klar)
 
 Senare, förslag:
 - Jämför fjärrfältet med BASIC och lägg till det i RunTests.

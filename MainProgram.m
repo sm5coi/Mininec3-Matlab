@@ -1,6 +1,7 @@
 function S = MainProgram(fileName)
 % MainProgram('MININEC_L.INP')
-% Utan filnamn läses MININEC_DIPOLE.INP.
+% Utan filnamn läses MININEC_DIPOLE.INP. I stället för filnamn går det bra
+% med structen från InputFile.
 %
 % S är en struct med programmets data. Den motsvarar SimulationState i C++:
 %   S.G         1 = fri rymd, -1 = perfekt ledande jord
@@ -22,8 +23,12 @@ S.BSd = '********************';
 % 1501 REM ----- INTRINSIc IMPEDANCE OF FREE SPACE DIVIDED BY 2 PI
 S.G0 = 29.979221;
 fprintf('%s%s\n', S.BSd, S.BSd)
-inp = InputFile(fileName);
-fprintf('INPUT FILE: %s\n', fileName)
+if isstruct(fileName)
+    inp = fileName;
+else
+    inp = InputFile(fileName);
+    fprintf('INPUT FILE: %s\n', fileName)
+end
 S.freq = FrequencyInput(inp.frequency);
 S.G = inp.environment;
 S.media = EnvironmentInput;
