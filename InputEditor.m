@@ -12,7 +12,8 @@ function fig = InputEditor(fileName,visible)
 % med mellanslag emellan. Har den ena färre tal fylls den på med nollor.
 %
 % Beräkna visar impedans, SWR och effekt för källorna. Frekvenssvep ritar
-% R, X och SWR i en ny figur. Samma knapp avbryter svepet.
+% R, X och SWR i en ny figur. Samma knapp avbryter svepet. Diagram ritar
+% strålningsdiagram i en ny figur, se PlotFarField.
 %
 % visible = 'off' används av RunTests.
 
@@ -48,9 +49,7 @@ H.environment = uicontrol(f,'Style','popupmenu','Units','normalized', ...
 % ----- Beräkna och svep -----
 Button(f,[0.56 0.945 0.09 0.04],'Beräkna','compute',@Compute);
 H.sweep = Button(f,[0.66 0.945 0.12 0.04],'Frekvenssvep','sweep',@Sweep);
-Label(f,[0.80 0.945 0.08 0.03],'Z0 (ohm)');
-H.Z0 = Edit(f,[0.88 0.945 0.06 0.037],'Z0',@Dependent);
-set(H.Z0,'String','50')
+Button(f,[0.79 0.945 0.17 0.04],'Strålningsdiagram','pattern',@Pattern);
 Label(f,[0.56 0.89 0.08 0.03],'Svep (MHz)');
 H.from = Edit(f,[0.64 0.887 0.07 0.037],'from','');
 Label(f,[0.717 0.89 0.02 0.03],'-');
@@ -70,7 +69,10 @@ H = Table(f,H,'loads',[0.21 0.12],'Laster R + jX (ohm)', ...
 H = Table(f,H,'sloads',[0.05 0.11],'S-parameterlaster (ohm, µH, µF)', ...
     {'Puls','Täljare','Nämnare'},[60 200 200]);
 
-Label(f,[0.56 0.165 0.3 0.03],'Resultat');
+Label(f,[0.56 0.165 0.2 0.03],'Resultat');
+Label(f,[0.80 0.165 0.08 0.03],'Z0 (ohm)');
+H.Z0 = Edit(f,[0.88 0.167 0.06 0.033],'Z0',@Dependent);
+set(H.Z0,'String','50')
 H.result = uitable(f,'Units','normalized','Position',[0.56 0.05 0.43 0.11], ...
     'Tag','result','Data',cell(0,5), ...
     'ColumnName',{'Puls','R (ohm)','X (ohm)','SWR','Effekt (W)'}, ...
@@ -401,6 +403,27 @@ try
     Status(f,'',false)
 catch err
     set(H.result,'Data',cell(0,5))
+    Status(f,err.message,true)
+end
+end
+
+
+function Pattern(src,~)
+f = ancestor(src,'figure');
+H = guidata(f);
+try
+    inp = ReadInput(f);
+    Check(inp)
+    Status(f,'Beräknar ...',false)
+    drawnow
+    S = [];
+    evalc('S = MainProgram(inp);');         % utan utskrift
+    FarFieldGain(S,0,0);                    % fel här om effekten inte är positiv
+    PlotFarField(S,[],[],figure('Visible',get(f,'Visible'), ...
+        'NumberTitle','off','Name',['Strålningsdiagram: ' H.fileName], ...
+        'Position',[100 100 900 520]));
+    Status(f,'',false)
+catch err
     Status(f,err.message,true)
 end
 end

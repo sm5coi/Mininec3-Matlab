@@ -151,13 +151,16 @@ till funktionerna. Fälten beskrivs i `MainProgram.m`.
 
 ## Fjärrfält
 
-    S = MainProgram('MININEC_DIPOLE.INP');
-    FarFieldCalculation(S)
+    S = MainProgram('MININEC_L.INP');
+    PlotFarField(S)                             % strålningsdiagram
+    PlotFarField(S,90,30)                       % azimut 90, elevation 30 grader
+    FarFieldCalculation(S,0:15:90,0:30:90)      % tabell: zenit, azimut
+    [v,h,t] = FarFieldGain(S,45,30);            % dBi: vertikal, horisontell, total
 
-Skriver ut antennvinsten i dBi för zenitvinklarna 0-90 grader vid azimut 0.
-Vinklarna ändras i `FarFieldCalculation.m` (`ZA`, `ZC`, `NZ` och `AA`, `AC`, `NA`).
-Fjärrfältet är rimlighetskontrollerat (halvvågsdipol och kvartsvågsantenn över
-jord), men inte jämfört med BASIC och inte med i `RunTests`.
+Zenitvinkeln räknas från z-axeln, så 90 är horisonten. Elevation är 90 minus
+zenitvinkeln. Värdet -999 betyder att fältet är noll. Utan vinklar går
+diagrammets snitt genom den största strålningen. I editorn finns samma diagram
+på knappen `Strålningsdiagram`.
 
 ## Finns inte ännu
 

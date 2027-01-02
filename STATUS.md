@@ -29,7 +29,7 @@ Kommandon (fungerar oavsett språk på datorn):
 Klart:
 - Samma funktioner och indatafiler som C++ v0.1: geometri, flera källor,
   laster (load och sload), indatakontroller, impedans och strömmar.
-- RunTests: 49 testfall. Impedans och strömmar jämförs med C++.
+- RunTests: 50 testfall. Impedans och strömmar jämförs med C++.
 - WriteInputFile.m skriver indatafiler, utan avrundning.
 - PlotGeometry.m ritar antennen med pulsnummer. Tar filnamn eller struct, och
   en axel om den ska ritas i editorn.
@@ -39,21 +39,17 @@ Klart:
 - Rättade fel: krasch med ensegmentstrådar, och fjärrfältet som använde
   högerledet i stället för strömmarna.
 
-Nästa steg: en editor för indatafilen, med klassisk figure/uicontrol så att
-den fungerar i både Matlab och Octave. Filformatet ändras inte.
-1. WriteInputFile.m (klar)
-2. PlotGeometry.m med pulsnummer (klar)
-3. Editorn, InputEditor.m (klar)
-4. Beräkna-knapp och frekvenssvep, FrequencySweep.m (klar)
+- Editorn kan beräkna, svepa frekvensen (FrequencySweep.m) och rita
+  strålningsdiagram (PlotFarField.m).
+- Fjärrfältet i fri rymd och över perfekt jord (FarField.m, FarFieldGain.m),
+  jämfört med C++ i dBi, belopp och fas.
 
-Senare, förslag:
-- Jämför fjärrfältet med BASIC och lägg till det i RunTests.
+Nästa steg, förslag:
+- Verklig jord i fjärrfältet: medium, boundary och radials i indatafilen.
+  Finns i C++-repot, gren objektorientering (FarField.cpp, MediaInput.cpp).
 - Närfält (BASIC rad 873-).
 
 Bra att veta:
-- FarFieldCalculation(S) fungerar i fri rymd och över perfekt ledande jord,
-  men är bara rimlighetskontrollerad: halvvågsdipol 2.1 dBi, kvartsvåg
-  över jord 5.16 dBi. Vinklarna är inskrivna i filen.
 - NearField(S) startar, men slingan över K är tom så inget räknas ut.
 - S.CSd ska vara 'N' när närfältet räknas (BASIC rad 154), annars 'C'.
 - C6 och C8 i EllipticIntegral skiljer sig i sista siffrorna från

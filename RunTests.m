@@ -3,6 +3,12 @@ function RunTests
 % Testar också att WriteInputFile skriver filer som InputFile läser likadant,
 % att PlotGeometry skriver ut rätt pulsnummer och att InputEditor och
 % FrequencySweep fungerar.
+%
+% Fjärrfältet jämförs med tests/facit_fjarrfalt. Det är utskriften från
+% C++-versionen, gren objektorientering (2355f50), med två rader tillagda i
+% indatafilen (13 i stället för 7 i fri rymd):
+%   farfield D 0 15 7 0 30 4
+%   farfield V 0 0 0 15 7 0 30 4
 % Fungerar i Matlab och Octave. Starta i programmets mapp:  RunTests
 %
 % Facit i tests/facit är utskriften från C++-versionen, tagg v0.1:
@@ -89,6 +95,9 @@ count = count + Report('InputEditor: ändra',EditorChanges);
 count = count + Report('SWR',CheckSWR);
 count = count + Report('FrequencySweep: impedans',SweepImpedance(cases));
 count = count + Report('InputEditor: beräkna och svep',EditorCompute);
+
+% ----- Fjärrfält -----
+count = count + Report('FarField: dBi, belopp och fas',CheckFarField(cases));
 
 fprintf('\n%d ok, %d fel\n',count);
 if count(2) > 0, error('MININEC:test','%d testfall är fel',count(2)); end
@@ -319,12 +328,54 @@ try
     new = setdiff(findobj(0,'Type','figure'),[before; fig]);
     if numel(new) ~= 1, message = 'svepet ritades inte'; end
     delete(new)
+    Press(fig,'pattern')
+    new = setdiff(findobj(0,'Type','figure'),[before; fig]);
+    if numel(new) ~= 1, message = 'diagrammet ritades inte'; end
+    delete(new)
     SetCell(fig,'sources',1,2,'2')          % gammalt resultat ska bort
     if ~isempty(get(findobj(fig,'Tag','result'),'Data')), message = 'gammalt resultat'; end
 catch err
     message = err.message;
 end
 delete(fig)
+end
+
+
+function message = CheckFarField(cases)
+% Alla riktningar i facit. Avvikelsen räknas mot diagrammets största värde.
+message = '';
+number = '(-?[\d.]+(?:e[+-]\d+)?)';
+try
+    for n = 1:size(cases,1)
+        [~,name] = fileparts(cases{n});
+        txt = ReadFile(['tests/facit_fjarrfalt/' name '.txt']);
+        D = ReadRows(txt,['^' repmat([' +' number],1,5) ' *$']);    % dBi
+        V = ReadRows(txt,['^' repmat([' +' number],1,6) ' *$']);    % volt, grader
+        S = [];
+        evalc('S = MainProgram(cases{n});');
+
+        [v,h,t] = FarFieldGain(S,D(:,1),D(:,2));
+        power = 10.^([v h t]/10);
+        power0 = 10.^(D(:,3:5)/10);
+        if any(any(abs(power-power0) > 1e-4*max(power0(:))))
+            message = ['fel dBi: ' cases{n}];
+        end
+        [Etheta,Ephi] = FarField(S,V(:,1),V(:,2));
+        E = [Etheta Ephi];
+        E0 = V(:,[3 5]).*exp(1i*V(:,[4 6])*pi/180);
+        if size(V,1) ~= size(D,1) || any(any(abs(E-E0) > 3e-4*max(abs(E0(:)))))
+            message = ['fel volt: ' cases{n}];
+        end
+    end
+catch err
+    message = err.message;
+end
+end
+
+
+function v = ReadRows(txt,row)
+t = regexp(txt,row,'tokens','lineanchors');
+v = str2double(vertcat(t{:}));
 end
 
 
