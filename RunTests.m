@@ -1,7 +1,7 @@
 function RunTests
 % Kör alla testfall och jämför impedans och strömmar med facit.
 % Testar också att WriteInputFile skriver filer som InputFile läser likadant,
-% och att PlotGeometry skriver ut rätt pulsnummer.
+% att PlotGeometry skriver ut rätt pulsnummer och att InputEditor fungerar.
 % Fungerar i Matlab och Octave. Starta i programmets mapp:  RunTests
 %
 % Facit i tests/facit är utskriften från C++-versionen, tagg v0.1:
@@ -79,6 +79,10 @@ count = count + Report('WriteInputFile: felaktiga data',WriteErrors);
 
 % ----- PlotGeometry -----
 count = count + Report('PlotGeometry: pulsnummer',PlotNumbers(cases));
+
+% ----- InputEditor -----
+count = count + Report('InputEditor: öppna och spara',EditorFiles(cases));
+count = count + Report('InputEditor: ändra',EditorChanges);
 
 fprintf('\n%d ok, %d fel\n',count);
 if count(2) > 0, error('MININEC:test','%d testfall är fel',count(2)); end
@@ -184,6 +188,105 @@ catch err
     message = err.message;
 end
 close(fig)
+end
+
+
+function message = EditorFiles(cases)
+% Öppna och spara i editorn ska inte ändra något, inte ens i sista siffran.
+message = '';
+fileName = tempname;
+fig = [];
+try
+    for n = 1:size(cases,1)
+        inp = InputFile(cases{n});
+        WriteInputFile(fileName,inp);
+        fig = InputEditor(fileName,'off');
+        delete(fileName);
+        Press(fig,'save')
+        delete(fig), fig = [];
+        if ~isequal(InputFile(fileName),inp), message = ['olika: ' cases{n}]; end
+    end
+catch err
+    message = err.message;
+end
+if ~isempty(fig), delete(fig), end
+if exist(fileName,'file'), delete(fileName); end
+end
+
+
+function message = EditorChanges
+% Ändra i rutorna som en användare, spara och läs tillbaka.
+message = '';
+fileName = tempname;
+WriteInputFile(fileName,InputFile('MININEC_DIPOLE.INP'));
+before = ReadFile(fileName);
+fig = InputEditor(fileName,'off');
+try
+    % Fel ska stoppas och filen vara orörd
+    SetCell(fig,'wires',1,8,'abc')
+    Press(fig,'save')
+    if ~strcmp(ReadFile(fileName),before), message = 'fel data sparades'; end
+
+    SetCell(fig,'wires',1,8,'0,002')        % decimalkomma
+    Press(fig,'add_wires')
+    SetCell(fig,'wires',2,5,'0.1')
+    Press(fig,'add_sources')
+    Press(fig,'add_loads')
+    Press(fig,'add_sloads')
+    SetCell(fig,'sloads',1,2,'2 0.02')
+    SetCell(fig,'sloads',1,3,'1 1e-5 1e-7')
+    h = findobj(fig,'Tag','sources');       % ta bort första källan
+    Call(get(h,'CellSelectionCallback'),h,struct('Indices',[1 2]))
+    Press(fig,'remove_sources')
+    h = findobj(fig,'Tag','environment');
+    set(h,'Value',2)
+    Call(get(h,'Callback'),h,[])            % z < 0 över jord är fel
+    Press(fig,'save')
+    if ~strcmp(ReadFile(fileName),before), message = 'fel data sparades'; end
+    set(h,'Value',1)
+    Call(get(h,'Callback'),h,[])
+    Press(fig,'save')
+
+    inp = InputFile(fileName);
+    if ~isequal(inp.wires,[10 0 0 -0.25 0 0 0.25 0.002; ...
+            10 0 0 0.25 0.1 0 0.75 0.002])
+        message = 'fel trådar';
+    elseif ~isequal(inp.sources,[1 1 0])
+        message = 'fel källor';
+    elseif ~isequal([inp.loads.pulse],[1 2]) || inp.loads(1).resistance ~= 50 || ...
+            ~isequal(inp.loads(2).numerator,[2 0.02 0]) || ...
+            ~isequal(inp.loads(2).denominator,[1 1e-5 1e-7])
+        message = 'fel laster';
+    end
+catch err
+    message = err.message;
+end
+delete(fig)
+delete(fileName)
+end
+
+
+function SetCell(fig,tag,row,column,txt)
+h = findobj(fig,'Tag',tag);
+c = get(h,'Data');
+c{row,column} = txt;
+set(h,'Data',c)
+Call(get(h,'CellEditCallback'),h,[])
+end
+
+
+function Press(fig,tag)
+h = findobj(fig,'Tag',tag);
+Call(get(h,'Callback'),h,[])
+end
+
+
+function Call(callback,h,evt)
+if iscell(callback)
+    feval(callback{1},h,evt,callback{2:end})
+else
+    feval(callback,h,evt)
+end
 end
 
 

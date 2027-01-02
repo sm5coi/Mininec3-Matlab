@@ -35,6 +35,16 @@ Resultatet kan sparas i en struct för egna beräkningar:
 
 Innehållet kontrolleras först. Är något fel lämnas en befintlig fil orörd.
 
+## Editor
+
+    InputEditor                     % ny antenn, börjar med en dipol
+    InputEditor('MININEC_L.INP')
+
+Tabeller för trådar, källor och laster till vänster, antennen till höger.
+Figuren ritas om efter varje ändring och fel visas i rött längst ner.
+`+` lägger till en rad: en ny tråd börjar där den förra slutar. `-` tar bort
+den markerade raden. Decimalkomma ändras till punkt.
+
 ## Rita antennen
 
     PlotGeometry('MININEC_L.INP')
