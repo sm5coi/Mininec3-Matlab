@@ -12,6 +12,17 @@ function WriteInputFile(fileName,inp)
 
 txt = [sprintf('environment %s\n',Numbers(inp.environment)) ...
     sprintf('frequency %s\n',Numbers(inp.frequency))];
+if inp.boundary ~= 0
+    txt = [txt sprintf('boundary %s\n',Numbers(inp.boundary))];
+end
+for I = 1:size(inp.media,1)
+    txt = [txt sprintf('medium %s',Numbers(inp.media(I,1:2)))];
+    if I > 1, txt = [txt sprintf('  %s',Numbers(inp.media(I,3:4)))]; end
+    txt = [txt sprintf('\n')];
+end
+if inp.radials(1) ~= 0
+    txt = [txt sprintf('radials %s\n',Numbers(inp.radials))];
+end
 for I = 1:size(inp.wires,1)
     v = inp.wires(I,:);
     txt = [txt sprintf('%s  %s  %s\n',Numbers(v(1:4)), ...

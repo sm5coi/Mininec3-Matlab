@@ -9,6 +9,10 @@ function inp = InputFile(fileName)
 %   sload 8 2  2 1  0.02 1e-5  0 1e-7
 %                               puls, grad, täljare och nämnare för S^0, S^1, ...
 %                               S = jw, L i mikrohenry, C i mikrofarad, valfri
+%   boundary 2                  1 = rak gräns, 2 = cirkulär. Vid flera medier
+%   medium 13 0.005             dielektricitetskonstant, S/m, valfri
+%   medium 4 0.001  9 -2        från och med det andra även början och höjd (meter)
+%   radials 120 0.001           antal jordradialer, trådradie (meter), valfri
 %
 % inp.frequency    frekvens i MHz
 % inp.environment  1 eller -1
@@ -16,6 +20,10 @@ function inp = InputFile(fileName)
 % inp.sources      en rad per källa: [puls volt grader]
 % inp.loads        en struct per last: pulse, resistance, reactance,
 %                  numerator, denominator (tomma om lasten är R + jX)
+% inp.media        en rad per medium: [dielektricitetskonstant S/m början höjd]
+%                  Tom = perfekt ledande jord. Medium 1 har början och höjd 0.
+% inp.boundary     1 eller 2, 0 = raden saknas
+% inp.radials      [antal trådradie], [0 0] = inga
 
 inp.frequency = 0;
 inp.environment = 0;
@@ -23,6 +31,9 @@ inp.wires = zeros(0,8);
 inp.sources = zeros(0,3);
 inp.loads = struct('pulse',{},'resistance',{},'reactance',{}, ...
     'numerator',{},'denominator',{});
+inp.media = zeros(0,4);
+inp.boundary = 0;
+inp.radials = [0 0];
 
 fid = fopen(fileName,'r');
 if fid < 0, Fail(['Cannot open ' fileName]); end
@@ -72,6 +83,21 @@ for n = 1:numel(lines)
             newLoad.numerator = v(3:2:end);         % S^0, S^1, ...
             newLoad.denominator = v(4:2:end);
             inp.loads(end+1) = CheckLoad(newLoad,inp.loads);
+        case 'medium'
+            if isempty(inp.media)
+                v = [ReadNumbers(words(2:end),2,line) 0 0];     % 1400
+            else
+                v = ReadNumbers(words(2:end),4,line);           % 1400, 1420, 1425
+            end
+            inp.media(end+1,:) = v;
+        case 'boundary'
+            v = ReadNumbers(words(2:end),1,line);               % 1393
+            if v ~= 1 && v ~= 2, Fail(['Bad line: ' line]); end
+            inp.boundary = v;
+        case 'radials'
+            v = ReadNumbers(words(2:end),2,line);               % 1406, 1411
+            if v(1) ~= fix(v(1)) || any(v <= 0), Fail(['Bad line: ' line]); end
+            inp.radials = v;
         otherwise                           % trådrad
             v = ReadNumbers(words,8,line);
             if v(1) < 1 || v(1) ~= fix(v(1))        % 1168, här även negativa tal och decimaltal
@@ -84,6 +110,7 @@ end
 
 if inp.frequency <= 0, Fail('Missing or invalid frequency'); end
 if abs(inp.environment) ~= 1, Fail('environment must be 1 or -1'); end
+CheckMedia(inp)
 if isempty(inp.wires), Fail('No wires'); end
 if isempty(inp.sources), Fail('No sources'); end
 
@@ -100,6 +127,33 @@ for I = 1:size(inp.wires,1)
     if inp.wires(I,8) <= 0                                      % 1181
         Fail(sprintf('Wire %d: radius must be greater than zero',I));
     end
+end
+end
+
+
+function CheckMedia(inp)
+% Samma kontroller som i C++-versionen
+NM = size(inp.media,1);
+if NM > 0 && inp.environment ~= -1, Fail('medium needs environment -1'); end   % 1376
+if NM > 1 && inp.boundary == 0
+    Fail('More than one medium needs boundary 1 or 2');
+end
+if NM < 2 && inp.boundary ~= 0                                  % 1389
+    Fail('boundary needs more than one medium');
+end
+if inp.radials(1) > 0 && inp.boundary ~= 2                      % 1403
+    Fail('radials needs boundary 2');
+end
+for I = 2:NM                                % kontrolleras inte i MININEC3
+    if (I > 2 && inp.media(I,3) <= inp.media(I-1,3)) || ...
+            (inp.boundary == 2 && inp.media(I,3) <= 0)
+        Fail(sprintf(['Medium %d: must start farther out than the medium ' ...
+            'before it'],I));
+    end
+end
+if any(inp.media(:,1) < 1) || any(inp.media(:,2) < 0)   % kontrolleras inte i MININEC3
+    Fail(['medium: dielectric constant must be at least 1 and ' ...
+        'conductivity at least 0']);
 end
 end
 

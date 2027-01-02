@@ -1,52 +1,42 @@
-function media = EnvironmentInput
-% Jordens egenskaper. Bara perfekt ledande jord finns ännu (NM = 0).
+function media = EnvironmentInput(inp)
+% Markens egenskaper. Används bara i fjärrfältet, strömmarna räknas alltid
+% med perfekt ledande jord.
 % media.NM    antal medier, 0 = perfekt ledande jord
-% media.NR    antal radialer
-% media.TB    typ av gräns, 1 = linjär, 2 = cirkulär
-% media.Ua    koordinat för mediernas gränser
+% media.TB    typ av gräns, 1 = rak (x), 2 = cirkulär (radie)
+% media.T     relativ dielektricitetskonstant
+% media.V     ledningsförmåga i S/m
+% media.Ua    x eller radie där mediet slutar, i meter. U(I) i BASIC
+% media.H     mediets höjd i meter
+% media.NR    antal jordradialer, de når till slutet av medium 1
+% media.RR    radialtrådens radie i meter
 
 % 1363 REM ********** ENVIROMENT INPUT **********
-% 1368 REM ----- INITIALIZE NUMBER OF RADIAL WIRES TO ZERO
-media.NR = 0;
-% 1378 REM ----- NUMBER OF MEDIA
-% 1379 A$=" NUMBER OF MEDIA (0 FOR PERFECTLY CONDUCTING GROUND)"
-media.NM = 0;
-% 1386 REM ----- INITIALIZE BOUNDARY TYPE
-media.TB = 1;
-media.Ua = 0;
-return
+NM = size(inp.media,1);                     % 1381 INPUT NM
+media.NM = NM;
+media.TB = max(1,inp.boundary);             % 1387 TB=1, 1393 INPUT TB
+media.T = inp.media(:,1)';                  % 1400 INPUT T(I),V(I)
+media.V = inp.media(:,2)';
+media.Ua = [inp.media(2:end,3)' 1e6];       % 1414, 1420 INPUT U(I)
+media.H = inp.media(:,4)';                  % 1416, 1425 INPUT H(I)
+media.NR = inp.radials(1);                  % 1369, 1406 INPUT NR
+media.RR = inp.radials(2);                  % 1411 INPUT RR
+if NM == 0, return, end                     % 1388
 
-% Verklig jord är inte översatt ännu:
-% 1390 REM ----- TYPE OF BOUNDARY
-% 1391 A$=" TYPE OF BOUNDARY (1-LINEAR, 2-CIRCULAR)"
-% 1395 REM ----- BOUNDARY CONDITIONS
-% 1397 PRINT "MEDIA";I
-% 1398 A$=" RELATIVE DIELECTRIC CONSTANT, CONDUCTIVITY"
-% 1399 PRINT "         ";A$;
-% 1400 INPUT T(I),V(I)
-% 1401 IF O$>"C" THEN PRINT #3,A$;": ";T(I)","V(I)
-% 1402 IF I>1 THEN 1414
-% 1403 IF TB=1 THEN 1414
-% 1404 A$=" NUMBER OF RADIAL WIRES IN GROUND SCREEN"
-% 1405 PRINT "            ";A$;
-% 1406 INPUT NR
-% 1407 IF O$>"C" THEN PRINT #3,A$;": ";NR
-% 1408 IF NR=0 THEN 1414
-% 1409 A$=" RADIUS OF RADIAL WIRES"
-% 1410 PRINT "                             ";A$;
-% 1411 INPUT RR
-% 1412 IF O$>"C" THEN PRINT #3,A$;": ";RR
-% 1413 REM ----- INITIALIZE COORDINATE OF MEDIA INTERFACE
-% 1414 U(I)=1000000!
-% 1415 REM ----- INITIALIZE HEIGHT OF MEDIA
-% 1416 H(I)=0
-% 1417 IF I=NM THEN 1422
-% 1418 A$=" X OR R COORDINATE OF NEXT MEDIA INTERFACE"
-% 1419 PRINT "          ";A$;
-% 1420 INPUT U(I)
-% 1421 IF O$>"C" THEN PRINT #3,A$;": ";U(I)
-% 1422 IF I=1 THEN 1427
-% 1423 A$=" HEIGHT OF MEDIA"
-% 1424 PRINT "                                    ";A$;
-% 1425 INPUT H(I)
-% 1426 IF O$>"C" THEN PRINT #3,A$;": ";H(I)
+fprintf('NUMBER OF MEDIA: %d\n', NM)        % 1385
+if NM > 1
+    fprintf('TYPE OF BOUNDARY (1-LINEAR, 2-CIRCULAR): %d\n', media.TB)      % 1394
+end
+for I = 1:NM                                % 1396
+    fprintf('MEDIA %d\n', I)                % 1397
+    fprintf(' RELATIVE DIELECTRIC CONSTANT, CONDUCTIVITY: %g , %g\n', ...
+        media.T(I), media.V(I))             % 1401
+    if I == 1 && media.NR > 0
+        fprintf(' NUMBER OF RADIAL WIRES IN GROUND SCREEN: %d\n', media.NR) % 1407
+        fprintf(' RADIUS OF RADIAL WIRES: %g\n', media.RR)                  % 1412
+    end
+    if I < NM                               % 1421
+        fprintf(' X OR R COORDINATE OF NEXT MEDIA INTERFACE: %g\n', media.Ua(I))
+    end
+    if I > 1, fprintf(' HEIGHT OF MEDIA: %g\n', media.H(I)), end            % 1426
+end                                         % 1427 NEXT I
+end

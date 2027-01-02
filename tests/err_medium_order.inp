@@ -1,0 +1,8 @@
+environment -1
+frequency 14.1
+boundary 1
+medium 13 0.005
+medium 4 0.001 9 -2
+medium 80 5 9 0
+10  3 -5 8  4 5 9.5  0.001
+source 5 1 0

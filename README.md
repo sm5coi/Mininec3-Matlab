@@ -84,12 +84,15 @@ Alla testfall ska vara `ok`. Impedans och strömmar jämförs med C++-versionen
 
 | Rad | Betydelse |
 |-----|-----------|
-| `environment` | `1` = fri rymd, `-1` = perfekt ledande jord |
+| `environment` | `1` = fri rymd, `-1` = jord, perfekt ledande om `medium` saknas |
 | `frequency` | frekvens i MHz |
 | trådrad | antal segment (heltal, minst 1), ände 1 (x y z), ände 2 (x y z), radie. Allt i meter. |
 | `source` | puls, spänning i volt, fas i grader. En rad per källa, högst en källa per puls. |
 | `load` | puls, resistans och reaktans i ohm. Valfri. En rad per last, högst en last per puls. |
 | `sload` | S-parameterlast: puls, grad och sedan två tal för varje potens av S, se nedan. Valfri. |
+| `medium` | dielektricitetskonstant och S/m, se Verklig jord. Valfri. |
+| `boundary` | gräns mellan medier: `1` = rak, `2` = cirkulär. Krävs vid flera medier. |
+| `radials` | antal jordradialer och trådradie. Valfri. |
 
 ### S-parameterlast
 
@@ -109,6 +112,45 @@ med R = 2 ohm, L = 0.02 µH och C = 5 pF:
 
     sload 8 2  2 1  0.02 1e-5  0 1e-7
 
+### Verklig jord
+
+    environment -1
+    medium 13 0.005
+
+Raden anger markens relativa dielektricitetskonstant och ledningsförmåga i S/m.
+Utan `medium` är jorden perfekt ledande. Marken påverkar bara fjärrfältet.
+Strömmar och impedans räknas alltid med perfekt ledande jord, som i MININEC3.
+Resultatet är därför bäst när marken närmast antennen leder bra.
+
+Flera medier skrivs inifrån och ut. Från och med det andra anges också var mediet
+börjar och dess höjd, i meter:
+
+    environment -1
+    boundary 1
+    medium 13 0.005
+    medium 4 0.001  9 -2
+    medium 80 5  25 -6
+
+Här börjar medium 2 vid 9 m och ligger på höjden -2 m, och medium 3 börjar vid
+25 m på höjden -6 m. Vid rak gräns (`boundary 1`) är avståndet x-koordinaten. Vid
+cirkulär gräns (`boundary 2`) är det radien från origo. Medium 1 har alltid höjden 0.
+
+Jordradialerna utgår från origo och når till slutet av medium 1. Det krävs därför
+cirkulär gräns och minst två medier, men de kan ha samma värden. 120 radialer som
+är 10 m långa, med trådradien 1 mm:
+
+    environment -1
+    boundary 2
+    medium 13 0.005
+    medium 13 0.005  10 0
+    radials 120 0.001
+
+Modellen gäller täta jordnät. Manualen rekommenderar minst 100 radialer.
+Radialerna påverkar inte heller matningsimpedansen.
+
+Formatet är samma som i C++-versionens gren `objektorientering`, utom att raden
+`farfield` inte finns här. Den ger felet `Bad line`.
+
 ### Regler
 
 Tal skrivs med decimalpunkt. En rad med något extra på slutet, till exempel en
@@ -123,7 +165,7 @@ pulser och kopplingar fungerar beskrivs i C++-versionens
     MainProgram
       InputFile                     läser och kontrollerar indatafilen
       FrequencyInput                våglängd och värden som beror på frekvensen
-      EnvironmentInput              jordens egenskaper
+      EnvironmentInput              jordens egenskaper, används av FarField
       GeometryInput                 trådar, pulser och brytpunkter
         Connections                 vilka trådändar som sitter ihop
         GeometryOutput              skriver ut geometrin
@@ -165,7 +207,6 @@ på knappen `Strålningsdiagram`.
 ## Finns inte ännu
 
 - Närfält. `NearField.m` är påbörjad men ger inget resultat.
-- Verklig jord.
 - Menyn i BASIC. Programmet kör rakt igenom, som C++-versionen.
 
 ## Licens

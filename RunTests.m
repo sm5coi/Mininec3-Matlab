@@ -6,9 +6,11 @@ function RunTests
 %
 % Fjärrfältet jämförs med tests/facit_fjarrfalt. Det är utskriften från
 % C++-versionen, gren objektorientering (2355f50), med två rader tillagda i
-% indatafilen (13 i stället för 7 i fri rymd):
+% indatafilen (13 i stället för 7 i fri rymd, 0 60 6 i stället för 0 30 4
+% över verklig jord):
 %   farfield D 0 15 7 0 30 4
 %   farfield V 0 0 0 15 7 0 30 4
+% Därifrån kommer också tests/facit för filerna med verklig jord.
 % Fungerar i Matlab och Octave. Starta i programmets mapp:  RunTests
 %
 % Facit i tests/facit är utskriften från C++-versionen, tagg v0.1:
@@ -41,6 +43,15 @@ cases = {
     'tests/laster_jord.inp'
     'tests/slaster_dipol.inp'
     'tests/slaster_jord.inp'
+    'tests/jord_l.inp'
+    'tests/jord_lutande_dipol.inp'
+    'tests/jord_tre_kallor.inp'
+    'tests/jord_rak_grans.inp'
+    'tests/jord_cirkular_grans.inp'
+    'tests/jord_volt_l.inp'
+    'tests/jord_volt_rak_grans.inp'
+    'tests/radialer_l.inp'
+    'tests/radialer_volt_dipol.inp'
     };
 
 % ----- Felaktiga indata ska stoppas med rätt meddelande -----
@@ -61,6 +72,11 @@ errors = {
     'tests/err_load_pulse.inp'         'Load pulse must be 1-9'
     'tests/err_load_twice.inp'         'Pulse 3 has more than one load'
     'tests/err_sload_short.inp'        'Bad line: sload 3 2'
+    'tests/err_medium_free_space.inp'  'medium needs environment -1'
+    'tests/err_medium_value.inp'       'medium: dielectric constant must be at least 1'
+    'tests/err_medium_no_boundary.inp' 'More than one medium needs boundary 1 or 2'
+    'tests/err_medium_order.inp'       'Medium 3: must start farther out'
+    'tests/err_radials_boundary.inp'   'radials needs boundary 2'
     'tests/err_sload_infinite.inp'     'Load on pulse 3 has infinite impedance'
     };
 
@@ -248,23 +264,29 @@ try
     Press(fig,'add_sources')
     Press(fig,'add_loads')
     Press(fig,'add_sloads')
+    Press(fig,'add_media')
+    Press(fig,'add_media')
+    SetCell(fig,'media',2,4,'-2')
+    Choose(fig,'boundary','Value',2)
+    Choose(fig,'radialCount','String','120')
+    Choose(fig,'radialRadius','String','0,001')
+    SetCell(fig,'wires',1,4,'0.25')         % z måste vara positiv över jord
+    SetCell(fig,'wires',1,7,'0.75')
+    SetCell(fig,'wires',2,4,'0.75')
+    SetCell(fig,'wires',2,7,'1.25')
     SetCell(fig,'sloads',1,2,'2 0.02')
     SetCell(fig,'sloads',1,3,'1 1e-5 1e-7')
     h = findobj(fig,'Tag','sources');       % ta bort första källan
     Call(get(h,'CellSelectionCallback'),h,struct('Indices',[1 2]))
     Press(fig,'remove_sources')
-    h = findobj(fig,'Tag','environment');
-    set(h,'Value',2)
-    Call(get(h,'Callback'),h,[])            % z < 0 över jord är fel
-    Press(fig,'save')
+    Press(fig,'save')                       % mark i fri rymd är fel
     if ~strcmp(ReadFile(fileName),before), message = 'fel data sparades'; end
-    set(h,'Value',1)
-    Call(get(h,'Callback'),h,[])
+    Choose(fig,'environment','Value',2)
     Press(fig,'save')
 
     inp = InputFile(fileName);
-    if ~isequal(inp.wires,[10 0 0 -0.25 0 0 0.25 0.002; ...
-            10 0 0 0.25 0.1 0 0.75 0.002])
+    if ~isequal(inp.wires,[10 0 0 0.25 0 0 0.75 0.002; ...
+            10 0 0 0.75 0.1 0 1.25 0.002])
         message = 'fel trådar';
     elseif ~isequal(inp.sources,[1 1 0])
         message = 'fel källor';
@@ -272,6 +294,9 @@ try
             ~isequal(inp.loads(2).numerator,[2 0.02 0]) || ...
             ~isequal(inp.loads(2).denominator,[1 1e-5 1e-7])
         message = 'fel laster';
+    elseif ~isequal(inp.media,[13 0.005 0 0; 13 0.005 10 -2]) || ...
+            inp.boundary ~= 2 || ~isequal(inp.radials,[120 0.001])
+        message = 'fel mark';
     end
 catch err
     message = err.message;
@@ -385,6 +410,13 @@ c = get(h,'Data');
 c{row,column} = txt;
 set(h,'Data',c)
 Call(get(h,'CellEditCallback'),h,[])
+end
+
+
+function Choose(fig,tag,property,value)
+h = findobj(fig,'Tag',tag);
+set(h,property,value)
+Call(get(h,'Callback'),h,[])
 end
 
 

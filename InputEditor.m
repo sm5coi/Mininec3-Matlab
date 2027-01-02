@@ -15,6 +15,10 @@ function fig = InputEditor(fileName,visible)
 % R, X och SWR i en ny figur. Samma knapp avbryter svepet. Diagram ritar
 % strålningsdiagram i en ny figur, se PlotFarField.
 %
+% Mark: dielektricitetskonstant och ledningsförmåga för verklig jord. Den
+% påverkar bara strålningsdiagrammet. Tom tabell betyder perfekt jord.
+% Flera medier skrivs inifrån och ut. Radialer når till slutet av medium 1.
+%
 % visible = 'off' används av RunTests.
 
 if nargin < 1, fileName = ''; end
@@ -26,6 +30,9 @@ if isempty(fileName)
     inp.sources = [5 1 0];
     inp.loads = struct('pulse',{},'resistance',{},'reactance',{}, ...
         'numerator',{},'denominator',{});
+    inp.media = zeros(0,4);
+    inp.boundary = 0;
+    inp.radials = [0 0];
 else
     inp = InputFile(fileName);
 end
@@ -44,7 +51,7 @@ Label(f,[0.01 0.89 0.12 0.03],'Frekvens (MHz)');
 H.frequency = Edit(f,[0.13 0.887 0.09 0.037],'frequency',@Changed);
 H.environment = uicontrol(f,'Style','popupmenu','Units','normalized', ...
     'Position',[0.25 0.887 0.22 0.037],'Tag','environment', ...
-    'String',{'Fri rymd','Perfekt ledande jord'},'Callback',@Changed);
+    'String',{'Fri rymd','Jord'},'Callback',@Changed);
 
 % ----- Beräkna och svep -----
 Button(f,[0.56 0.945 0.09 0.04],'Beräkna','compute',@Compute);
@@ -60,14 +67,23 @@ Label(f,[0.887 0.89 0.08 0.03],'punkter');
 H.stop = true;                              % false medan ett svep pågår
 
 % ----- Tabeller -----
-H = Table(f,H,'wires',[0.55 0.29],'Trådar (meter)', ...
+H = Table(f,H,'wires',[0.61 0.23],'Trådar (meter)', ...
     {'Segment','X1','Y1','Z1','X2','Y2','Z2','Radie'},60);
-H = Table(f,H,'sources',[0.38 0.12],'Källor', ...
+H = Table(f,H,'sources',[0.475 0.095],'Källor', ...
     {'Puls','Volt','Grader'},100);
-H = Table(f,H,'loads',[0.21 0.12],'Laster R + jX (ohm)', ...
+H = Table(f,H,'loads',[0.34 0.095],'Laster R + jX (ohm)', ...
     {'Puls','R','X'},100);
-H = Table(f,H,'sloads',[0.05 0.11],'S-parameterlaster (ohm, µH, µF)', ...
+H = Table(f,H,'sloads',[0.205 0.095],'S-parameterlaster (ohm, µH, µF)', ...
     {'Puls','Täljare','Nämnare'},[60 200 200]);
+H = Table(f,H,'media',[0.05 0.115],'Mark (tom = perfekt)', ...
+    {'Epsilon','S/m','Börjar (m)','Höjd (m)'},100);
+H.boundary = uicontrol(f,'Style','popupmenu','Units','normalized', ...
+    'Position',[0.145 0.168 0.10 0.033],'Tag','boundary', ...
+    'String',{'Rak gräns','Cirkulär'},'Callback',@Changed);
+Label(f,[0.25 0.17 0.05 0.03],'Radialer');
+H.radialCount = Edit(f,[0.30 0.168 0.035 0.033],'radialCount',@Changed);
+Label(f,[0.34 0.17 0.035 0.03],'radie');
+H.radialRadius = Edit(f,[0.375 0.168 0.045 0.033],'radialRadius',@Changed);
 
 Label(f,[0.56 0.165 0.2 0.03],'Resultat');
 Label(f,[0.80 0.165 0.08 0.03],'Z0 (ohm)');
@@ -118,7 +134,7 @@ function H = Table(f,H,name,pos,txt,columns,width)
 n = numel(columns);
 if numel(width) == 1, width = repmat(width,1,n); end
 top = sum(pos) + 0.005;
-Label(f,[0.01 top 0.3 0.03],txt);
+Label(f,[0.01 top 0.13+0.17*(n ~= 4) 0.03],txt);
 Button(f,[0.43 top 0.03 0.033],'+',['add_' name],{@AddRow,name});
 Button(f,[0.47 top 0.03 0.033],'-',['remove_' name],{@RemoveRow,name});
 H.(name) = uitable(f,'Units','normalized','Position',[0.01 pos(1) 0.49 pos(2)], ...
@@ -151,8 +167,13 @@ for I = 1:numel(inp.loads)
 end
 set(H.loads,'Data',loads)
 set(H.sloads,'Data',sloads)
+set(H.media,'Data',TextCells(inp.media))
+set(H.boundary,'Value',max(1,inp.boundary))
+set(H.radialCount,'String',Numbers(inp.radials(1)))
+set(H.radialRadius,'String',Numbers(inp.radials(2)))
 H.drawn = false;                            % ny antenn, börja med vanlig vy
-H.selected = struct('wires',[],'sources',[],'loads',[],'sloads',[]);
+H.selected = struct('wires',[],'sources',[],'loads',[],'sloads',[], ...
+    'media',[]);
 SweepRange(H,inp.frequency)
 guidata(f,H);
 Update(f);
@@ -189,6 +210,21 @@ for I = 1:size(c,1)
     b(end+1:n) = 0;
     inp.loads(end+1) = struct('pulse',ReadNumber(c{I,1},[place 'Puls']), ...
         'resistance',0,'reactance',0,'numerator',a,'denominator',b);
+end
+
+inp.media = ReadTable(H.media,'Mark');
+NM = size(inp.media,1);
+if NM > 0 && any(inp.media(1,3:4) ~= 0)
+    error('MININEC:input','Mark 1: början och höjd är alltid 0');
+end
+inp.boundary = 0;
+if NM > 1, inp.boundary = get(H.boundary,'Value'); end
+inp.radials = [ReadNumber(get(H.radialCount,'String'),'Radialer') ...
+    ReadNumber(get(H.radialRadius,'String'),'Radialernas radie')];
+if inp.radials(1) == 0
+    inp.radials = [0 0];
+elseif inp.boundary ~= 2
+    error('MININEC:input','Radialer kräver cirkulär gräns och minst två medier');
 end
 end
 
@@ -242,6 +278,9 @@ try
     wiresOnly.frequency = 1;
     wiresOnly.sources = [1 1 0];
     wiresOnly.loads = inp.loads([]);
+    wiresOnly.media = zeros(0,4);
+    wiresOnly.boundary = 0;
+    wiresOnly.radials = [0 0];
     Check(wiresOnly)
     [az,el] = view(H.ax);
     PlotGeometry(inp,H.ax)
@@ -283,9 +322,9 @@ if strcmp(get(src,'Type'),'uitable')
     if any(any(cellfun(@(t) any(t == ','),c)))
         set(src,'Data',strrep(c,',','.'))
     end
-elseif src == H.frequency
+elseif strcmp(get(src,'Style'),'edit')
     set(src,'String',strrep(get(src,'String'),',','.'))
-    SweepRange(H,str2double(get(src,'String')))
+    if src == H.frequency, SweepRange(H,str2double(get(src,'String'))), end
 end
 H.changed = true;
 guidata(f,H);
@@ -325,6 +364,11 @@ switch name
         row = {FreePulse([c; get(H.sloads,'Data')]), '50', '0'};
     case 'sloads'
         row = {FreePulse([c; get(H.loads,'Data')]), '50', '1'};
+    case 'media'                            % nästa börjar 10 m längre ut
+        row = {'13', '0.005', '0', '0'};
+        if ~isempty(c)
+            row = [c(end,1:2) TextCells([str2double(c{end,3})+10 0])];
+        end
 end
 set(H.(name),'Data',[c; row])
 Changed(H.(name),[])

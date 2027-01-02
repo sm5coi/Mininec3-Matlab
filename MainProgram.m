@@ -31,7 +31,7 @@ else
 end
 S.freq = FrequencyInput(inp.frequency);
 S.G = inp.environment;
-S.media = EnvironmentInput;
+S.media = EnvironmentInput(inp);
 % 1526 REM ----- GEOMETRY INPUT
 S.geom = GeometryInput(S.G,inp.wires);
 % 1292 REM ----- EXCITATION INPUT
